@@ -1,0 +1,19 @@
+{
+  "case_id": "case_01",
+  "service": "passport",
+  "district": "Colombo",
+  "language": "en",
+  "answers": {
+    "age": 28,
+    "application_type": "first_time",
+    "name_changed": false,
+    "fee_ready": true,
+    "appointment_booked": true
+  },
+  "expected": {
+    "blocker": 0,
+    "review": 0,
+    "unknown": 0,
+    "all_ready": true
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "case_id": "case_03",
+  "service": "passport",
+  "district": "Jaffna",
+  "language": "ta",
+  "answers": {
+    "age": 12,
+    "application_type": "first_time",
+    "name_changed": false,
+    "fee_ready": true,
+    "appointment_booked": true
+  },
+  "expected": {
+    "blocker": 1,
+    "review": 0,
+    "unknown": 0,
+    "blocker_rules": ["PP-DOC-05"]
+  }
+}

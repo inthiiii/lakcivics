@@ -1,0 +1,20 @@
+{
+  "case_id": "case_02",
+  "service": "passport",
+  "district": "Kandy",
+  "language": "si",
+  "answers": {
+    "age": 31,
+    "application_type": "first_time",
+    "name_changed": true,
+    "fee_ready": true,
+    "appointment_booked": true
+  },
+  "expected": {
+    "blocker": 1,
+    "review": 1,
+    "unknown": 0,
+    "blocker_rules": ["PP-DOC-07"],
+    "review_rules": ["PP-MATCH-01"]
+  }
+}

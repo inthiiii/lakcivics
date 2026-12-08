@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     # Model IDs are confirmed with scripts/list_models.py and can be changed in .env.
     gemini_model_fast: str = "gemini-3.5-flash"
     gemini_model_pro: str = "gemini-3.5-flash"
+    gemini_model_fallback: str = "gemini-3.6-flash"
     gemini_model_embed: str = "gemini-embedding-001"
 
     frontend_origin: str = "http://localhost:3000"
