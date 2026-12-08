@@ -24,3 +24,6 @@ data/rules/.embeddings.json
 
 # OS
 .DS_Store
+
+# Gemini extraction cache for synthetic replay cases
+backend/.cache/

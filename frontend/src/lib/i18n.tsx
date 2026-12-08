@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import type { Lang } from "@/lib/api";
+import { officerStrings } from "@/lib/strings-officer";
 import { preflightStrings } from "@/lib/strings-preflight";
 
 // UI strings for the app frame and auth. Sinhala and Tamil need a fluent review by the team
@@ -117,6 +118,7 @@ const strings = {
     ta: "உங்கள் ஆவணங்கள் ஒருமுறை படிக்கப்பட்டு நீக்கப்படும். உங்கள் அறிக்கை மட்டுமே வைக்கப்படும்; அதை நீக்கலாம்.",
   },
   ...preflightStrings,
+  ...officerStrings,
 } as const;
 
 export type StringKey = keyof typeof strings;

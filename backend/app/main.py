@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 import json
 import logging
 import time
@@ -9,9 +10,10 @@ from pydantic import BaseModel
 
 from agents.coordinator import run_preflight_inputs
 from app.config import get_settings
-from app.db import record_friction_events
+from app.db import get_engine, record_friction_events
 from app.gemini import GeminiNotConfigured, get_client
 from app.checks import router as checks_router
+from app.officer import router as officer_router
 from app.uploads import read_uploads, temp_files
 from app.users import router as users_router
 from schemas.models import LanguageCode, PreflightReport, TraceStep
@@ -23,9 +25,25 @@ ALLOWED_LANGUAGES: set[str] = {"en", "si", "ta"}
 
 settings = get_settings()
 
-app = FastAPI(title="LakCivics API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    from tools.demo_seed import seed_friction
+    from tools.rule_store import seed_rules
+
+    engine = get_engine()
+    seed_rules(engine)
+    if settings.demo_seed:
+        seeded = seed_friction(engine)
+        if seeded:
+            logger.info("Seeded %d synthetic friction events for the demo", seeded)
+    yield
+
+
+app = FastAPI(title="LakCivics API", version="0.1.0", lifespan=lifespan)
 app.include_router(users_router)
 app.include_router(checks_router)
+app.include_router(officer_router)
 
 app.add_middleware(
     CORSMiddleware,

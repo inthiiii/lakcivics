@@ -30,5 +30,29 @@
     "publisher": "Department of Immigration and Emigration, Sri Lanka",
     "published_date": "2025-01-01",
     "retrieved_date": "2026-01-01"
+  },
+  {
+    "id": "SRC-DIE-05",
+    "title": "SYNTHETIC demo circular: minors' consent (replace with official source)",
+    "url": "https://www.immigration.gov.lk/",
+    "publisher": "Department of Immigration and Emigration, Sri Lanka",
+    "published_date": "2025-03-01",
+    "retrieved_date": "2026-12-08"
+  },
+  {
+    "id": "SRC-DIE-06",
+    "title": "SYNTHETIC demo notice: passport fees (replace with official source)",
+    "url": "https://www.immigration.gov.lk/",
+    "publisher": "Department of Immigration and Emigration, Sri Lanka",
+    "published_date": "2025-01-01",
+    "retrieved_date": "2026-12-08"
+  },
+  {
+    "id": "SRC-DRP-01",
+    "title": "SYNTHETIC demo notice: NIC eligibility age (replace with official source)",
+    "url": "https://www.drp.gov.lk/",
+    "publisher": "Department for Registration of Persons, Sri Lanka",
+    "published_date": "2024-06-01",
+    "retrieved_date": "2026-12-08"
   }
 ]

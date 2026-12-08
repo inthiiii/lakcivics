@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     firebase_project_id: str = ""
     # Officers register with this invite code. Empty = officer sign-up disabled.
     officer_invite_code: str = ""
+    # Seed synthetic friction events into an empty database so the officer dashboard has data.
+    demo_seed: bool = True
 
 
 @lru_cache

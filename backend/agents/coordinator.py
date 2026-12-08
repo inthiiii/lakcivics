@@ -128,7 +128,14 @@ class PolicyRetrievalAgent(BaseAgent):
         rules_path_str: str | None = ctx.session.state.get("rules_path")
         rules_path = Path(rules_path_str) if rules_path_str else DEFAULT_RULES_PATH
 
-        all_rules = load_rules(rules_path)
+        # Explicit rules file (tests, scripts) or the officer-approved active versions in the database.
+        if rules_path_str:
+            all_rules = load_rules(rules_path)
+        else:
+            from app.db import get_engine
+            from tools.rule_store import active_rules
+
+            all_rules = active_rules(get_engine())
         applicable_rules = filter_applicable_rules(all_rules, service=service, answers=answers)
 
         embed_detail = f"Loaded {len(applicable_rules)} applicable rule(s)"
