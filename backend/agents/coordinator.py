@@ -287,6 +287,10 @@ def build_coordinator() -> SequentialAgent:
     )
 
 
+class DocumentReadError(RuntimeError):
+    """Gemini couldn't read the documents (quota, outage). The run stops instead of guessing."""
+
+
 # Which session-state trace keys each ADK agent writes, in pipeline order.
 AGENT_TRACE_KEYS: dict[str, list[str]] = {
     "document_intelligence": ["trace_document_agent"],
@@ -344,6 +348,10 @@ async def stream_preflight_inputs(
     async for event in runner.run_async(user_id=user_id, session_id=session_id, new_message=trigger_message):
         keys = AGENT_TRACE_KEYS.get(event.author or "")
         delta = event.actions.state_delta if event.actions else None
+        # No documents read means no evidence: stop here rather than report every document as missing.
+        doc_trace = (delta or {}).get("trace_document_agent")
+        if doc_trace and doc_trace.get("status") == "error":
+            raise DocumentReadError(doc_trace.get("detail") or "Document extraction failed")
         if keys and delta:
             yield {
                 "type": "stage",

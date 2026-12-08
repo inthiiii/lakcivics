@@ -5,6 +5,7 @@ answers, documents or report.
 """
 
 import asyncio
+import logging
 import uuid
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
@@ -43,6 +44,7 @@ from tools.rule_store import (
     validate_change,
 )
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/officer", tags=["officer"])
 officer = require_role("officer")
 
@@ -334,6 +336,9 @@ async def replay(body: ReplayIn, profile: UserProfile = Depends(officer)) -> dic
         docs = await case_documents(body.case_id)
     except GeminiNotConfigured as exc:
         raise HTTPException(503, "The AI service isn't set up on this server.") from exc
+    except Exception as exc:
+        logger.exception("Couldn't read sample case %s", body.case_id)
+        raise HTTPException(503, "The AI service is busy. Try the re-run again in a minute.") from exc
     engine = get_engine()
     answers = case.get("answers", {})
     current_rules = active_rules(engine)
