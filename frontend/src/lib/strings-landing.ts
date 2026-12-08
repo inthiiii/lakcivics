@@ -1,0 +1,222 @@
+// Landing page strings (Phase 5). Sinhala and Tamil are drafts: the team must review them.
+// Product names (Gemini, ADK, Firebase) stay in English.
+export const landingStrings = {
+  "ld.navHow": { en: "How it works", si: "ක්‍රියා කරන ආකාරය", ta: "எப்படி வேலை செய்கிறது" },
+  "ld.navOffices": { en: "For offices", si: "කාර්යාල සඳහා", ta: "அலுவலகங்களுக்கு" },
+  "ld.navPrivacy": { en: "Privacy", si: "රහස්‍යතාව", ta: "தனியுரிமை" },
+  "ld.navFaq": { en: "FAQ", si: "නිති අසන පැන", ta: "கேள்விகள்" },
+  "ld.signIn": { en: "Sign in", si: "පුරනය වන්න", ta: "உள்நுழைக" },
+  "ld.openApp": { en: "Open the app", si: "යෙදුම විවෘත කරන්න", ta: "செயலியைத் திறக்கவும்" },
+
+  "ld.heroEyebrow": { en: "Passport applications · Sri Lanka", si: "විදේශ ගමන් බලපත්‍ර අයදුම්පත් · ශ්‍රී ලංකාව", ta: "கடவுச்சீட்டு விண்ணப்பங்கள் · இலங்கை" },
+  "ld.heroSub": {
+    en: "LakCivics checks your passport application before you leave home, and turns every failed check into evidence that helps the office fix confusing rules.",
+    si: "LakCivics ඔබ නිවසින් පිටවීමට පෙර ඔබේ විදේශ ගමන් බලපත්‍ර අයදුම්පත පරීක්ෂා කරයි, සහ අසමත් වන සෑම පරීක්ෂාවක්ම ව්‍යාකූල නීති නිවැරදි කිරීමට කාර්යාලයට උපකාරී වන සාක්ෂියක් බවට පත් කරයි.",
+    ta: "நீங்கள் வீட்டை விட்டுப் புறப்படும் முன் LakCivics உங்கள் கடவுச்சீட்டு விண்ணப்பத்தைச் சரிபார்க்கிறது; தோல்வியடையும் ஒவ்வொரு சரிபார்ப்பையும் குழப்பமான விதிகளைச் சரிசெய்ய அலுவலகத்திற்கு உதவும் சான்றாக மாற்றுகிறது.",
+  },
+  "ld.ctaCitizen": { en: "I'm applying", si: "මම අයදුම් කරනවා", ta: "நான் விண்ணப்பிக்கிறேன்" },
+  "ld.ctaOfficer": { en: "I work at a public office", si: "මම රජයේ කාර්යාලයක සේවය කරනවා", ta: "நான் அரசு அலுவலகத்தில் பணிபுரிகிறேன்" },
+  "ld.ctaDemo": { en: "Or try the demo, no account needed", si: "නැතහොත් ගිණුමක් නොමැතිව demo එක උත්සාහ කරන්න", ta: "அல்லது கணக்கு இல்லாமல் டெமோவை முயற்சிக்கவும்" },
+  "ld.mockTitle": { en: "Your check · first passport", si: "ඔබේ පරීක්ෂාව · පළමු විදේශ ගමන් බලපත්‍රය", ta: "உங்கள் சரிபார்ப்பு · முதல் கடவுச்சீட்டு" },
+  "ld.mockReadiness": { en: "2 of 3 ready", si: "3 න් 2 ක් සූදානම්", ta: "3 இல் 2 தயார்" },
+  "ld.mock1": { en: "Birth certificate matches your application", si: "උප්පැන්න සහතිකය ඔබේ අයදුම්පතට ගැළපේ", ta: "பிறப்புச் சான்றிதழ் உங்கள் விண்ணப்பத்துடன் பொருந்துகிறது" },
+  "ld.mock2": { en: "Name on the NIC differs from the birth certificate", si: "NIC හි නම උප්පැන්න සහතිකයට වඩා වෙනස්", ta: "NIC இல் உள்ள பெயர் பிறப்புச் சான்றிதழிலிருந்து வேறுபடுகிறது" },
+  "ld.mock3": { en: "Photo looks older than 6 months", si: "ඡායාරූපය මාස 6 කට වඩා පැරණි බව පෙනේ", ta: "புகைப்படம் 6 மாதங்களுக்கு மேல் பழையதாகத் தெரிகிறது" },
+  "ld.mockSource": { en: "Source: Department of Immigration and Emigration", si: "මූලාශ්‍රය: ආගමන හා විගමන දෙපාර්තමේන්තුව", ta: "மூலம்: குடிவரவு மற்றும் குடியகல்வுத் திணைக்களம்" },
+
+  "ld.probTitle": { en: "The problem in numbers", si: "ගැටලුව අංකවලින්", ta: "எண்களில் பிரச்சினை" },
+  "ld.probQuestion": {
+    en: "We asked: “For your last passport or NIC, how many trips did it take, and why?”",
+    si: "අපි ඇසුවෙමු: “ඔබේ අවසන් විදේශ ගමන් බලපත්‍රයට හෝ NIC එකට ගමන් කීයක් ගියාද, ඇයි?”",
+    ta: "நாங்கள் கேட்டோம்: “உங்கள் கடைசி கடவுச்சீட்டு அல்லது NIC க்கு எத்தனை பயணங்கள் ஆனது, ஏன்?”",
+  },
+  "ld.probPending": {
+    en: "Poll results are still coming in. The numbers will appear here once they're counted; we don't show estimates.",
+    si: "මත විමසුම් ප්‍රතිඵල තවමත් ලැබෙමින් පවතී. ගණන් කළ පසු අංක මෙහි දිස් වේ; අපි ඇස්තමේන්තු පෙන්වන්නේ නැත.",
+    ta: "கருத்துக் கணிப்பு முடிவுகள் இன்னும் வந்துகொண்டிருக்கின்றன. எண்ணப்பட்டதும் எண்கள் இங்கே தோன்றும்; நாங்கள் மதிப்பீடுகளைக் காட்டுவதில்லை.",
+  },
+  "ld.statResponses": { en: "people answered", si: "දෙනෙක් පිළිතුරු දුන්හ", ta: "பேர் பதிலளித்தனர்" },
+  "ld.statTrips": { en: "trips per application, on average", si: "අයදුම්පතකට සාමාන්‍ය ගමන්", ta: "ஒரு விண்ணப்பத்திற்குச் சராசரிப் பயணங்கள்" },
+  "ld.statWasted": { en: "made at least one wasted trip", si: "අවම වශයෙන් එක් අපතේ ගිය ගමනක් ගියහ", ta: "குறைந்தது ஒரு வீண் பயணம் மேற்கொண்டனர்" },
+  "ld.pollNote": { en: "Team poll in family and university groups, December 2026", si: "පවුල් සහ විශ්වවිද්‍යාල කණ්ඩායම්වල කණ්ඩායම් මත විමසුම, 2026 දෙසැම්බර්", ta: "குடும்ப, பல்கலைக்கழகக் குழுக்களில் குழுவின் கருத்துக் கணிப்பு, டிசம்பர் 2026" },
+
+  "ld.citTitle": { en: "For citizens: check before you go", si: "පුරවැසියන් සඳහා: යාමට පෙර පරීක්ෂා කරන්න", ta: "குடிமக்களுக்கு: செல்லும் முன் சரிபார்க்கவும்" },
+  "ld.citSub": {
+    en: "Three steps between you and a trip that works the first time.",
+    si: "පළමු වතාවේම සාර්ථක වන ගමනකට පියවර තුනයි.",
+    ta: "முதல் முறையிலேயே வெற்றிபெறும் பயணத்திற்கு மூன்று படிகள்.",
+  },
+  "ld.cit1": { en: "Upload", si: "උඩුගත කරන්න", ta: "பதிவேற்றவும்" },
+  "ld.cit1d": {
+    en: "Photograph your documents and answer a few questions.",
+    si: "ඔබේ ලේඛන ඡායාරූප ගෙන ප්‍රශ්න කිහිපයකට පිළිතුරු දෙන්න.",
+    ta: "உங்கள் ஆவணங்களைப் படம் எடுத்து சில கேள்விகளுக்குப் பதிலளிக்கவும்.",
+  },
+  "ld.cit2": { en: "Check", si: "පරීක්ෂා කරන්න", ta: "சரிபார்க்கவும்" },
+  "ld.cit2d": {
+    en: "Gemini reads each document. Fixed rules decide what passes, and every finding cites the official source.",
+    si: "Gemini සෑම ලේඛනයක්ම කියවයි. සමත් වන්නේ කුමක්දැයි ස්ථාවර නීති තීරණය කරයි, සෑම සොයාගැනීමක්ම නිල මූලාශ්‍රය දක්වයි.",
+    ta: "Gemini ஒவ்வொரு ஆவணத்தையும் படிக்கிறது. எது தேர்ச்சி பெறுகிறது என்பதை நிலையான விதிகள் முடிவு செய்கின்றன; ஒவ்வொரு கண்டுபிடிப்பும் அதிகாரப்பூர்வ மூலத்தைக் குறிப்பிடுகிறது.",
+  },
+  "ld.cit3": { en: "Go once", si: "එක් වරක් යන්න", ta: "ஒரே முறை செல்லுங்கள்" },
+  "ld.cit3d": {
+    en: "Get a fix list and the offices to visit, in order, on a map.",
+    si: "නිවැරදි කළ යුතු දේ සහ යා යුතු කාර්යාල, පිළිවෙළට, සිතියමක ලබා ගන්න.",
+    ta: "சரிசெய்ய வேண்டியவற்றின் பட்டியலையும் செல்ல வேண்டிய அலுவலகங்களையும் வரிசையாக வரைபடத்தில் பெறுங்கள்.",
+  },
+
+  "ld.offTitle": { en: "For offices: fix the rules that trip people up", si: "කාර්යාල සඳහා: මිනිසුන් පැටලෙන නීති නිවැරදි කරන්න", ta: "அலுவலகங்களுக்கு: மக்களைத் தடுமாற வைக்கும் விதிகளைச் சரிசெய்யுங்கள்" },
+  "ld.offSub": {
+    en: "Every failed check is a signal. Policy Mirror turns those signals into a reviewed rule change.",
+    si: "අසමත් වන සෑම පරීක්ෂාවක්ම සංඥාවකි. Policy Mirror එම සංඥා සමාලෝචනය කළ නීති වෙනසක් බවට පත් කරයි.",
+    ta: "தோல்வியடையும் ஒவ்வொரு சரிபார்ப்பும் ஒரு சமிக்ஞை. Policy Mirror அவற்றை மதிப்பாய்வு செய்யப்பட்ட விதி மாற்றமாக மாற்றுகிறது.",
+  },
+  "ld.off1": { en: "Friction", si: "බාධා", ta: "இடர்ப்பாடு" },
+  "ld.off1d": {
+    en: "See which rules fail most, by district, with no personal data.",
+    si: "වැඩිපුරම අසමත් වන නීති දිස්ත්‍රික්ක අනුව, පුද්ගලික දත්ත නොමැතිව බලන්න.",
+    ta: "எந்த விதிகள் அதிகம் தோல்வியடைகின்றன என்பதை மாவட்ட வாரியாக, தனிப்பட்ட தரவு இல்லாமல் பாருங்கள்.",
+  },
+  "ld.off2": { en: "Evidence", si: "සාක්ෂි", ta: "சான்று" },
+  "ld.off2d": {
+    en: "Gemini compares official sources side by side and quotes exactly where they disagree.",
+    si: "Gemini නිල මූලාශ්‍ර පැත්තෙන් පැත්තට සසඳා ඒවා එකඟ නොවන තැන හරියටම උපුටා දක්වයි.",
+    ta: "Gemini அதிகாரப்பூர்வ மூலங்களை அருகருகே ஒப்பிட்டு, அவை முரண்படும் இடத்தைத் துல்லியமாக மேற்கோள் காட்டுகிறது.",
+  },
+  "ld.off3": { en: "Approved fix", si: "අනුමත නිවැරදි කිරීම", ta: "அங்கீகரிக்கப்பட்ட திருத்தம்" },
+  "ld.off3d": {
+    en: "An officer approves, edits or sends it back. Every change is versioned and logged.",
+    si: "නිලධාරියෙකු අනුමත කරයි, සංස්කරණය කරයි හෝ ආපසු යවයි. සෑම වෙනසක්ම අනුවාද කර සටහන් කෙරේ.",
+    ta: "ஒரு அதிகாரி அங்கீகரிக்கிறார், திருத்துகிறார் அல்லது திருப்பி அனுப்புகிறார். ஒவ்வொரு மாற்றமும் பதிப்பிடப்பட்டுப் பதிவு செய்யப்படுகிறது.",
+  },
+  "ld.offMockRule": { en: "Parent consent for applicants under 16", si: "16 ට අඩු අයදුම්කරුවන් සඳහා දෙමාපිය කැමැත්ත", ta: "16 வயதுக்குட்பட்டோருக்குப் பெற்றோர் ஒப்புதல்" },
+  "ld.offMockFails": { en: "failed checks", si: "අසමත් පරීක්ෂා", ta: "தோல்வியடைந்த சரிபார்ப்புகள்" },
+  "ld.offMockOld": { en: "2019 guide", si: "2019 මාර්ගෝපදේශය", ta: "2019 வழிகாட்டி" },
+  "ld.offMockNew": { en: "2025 circular", si: "2025 චක්‍රලේඛය", ta: "2025 சுற்றறிக்கை" },
+  "ld.offMockQuoteA": { en: "a signed consent letter", si: "අත්සන් කළ කැමැත්ත ලිපියක්", ta: "கையொப்பமிட்ட ஒப்புதல் கடிதம்" },
+  "ld.offMockQuoteB": { en: "sign at the counter", si: "කවුළුවේදී අත්සන් කරන්න", ta: "கவுண்டரில் கையொப்பமிடவும்" },
+  "ld.offMockApproved": { en: "Approved · rule v2", si: "අනුමතයි · නීතිය v2", ta: "அங்கீகரிக்கப்பட்டது · விதி v2" },
+
+  "ld.mapTitle": { en: "Offices on the map", si: "සිතියමේ කාර්යාල", ta: "வரைபடத்தில் அலுவலகங்கள்" },
+  "ld.mapSub": {
+    en: "Passport offices and district secretariats. Locations are approximate in this prototype.",
+    si: "විදේශ ගමන් බලපත්‍ර කාර්යාල සහ දිස්ත්‍රික් ලේකම් කාර්යාල. මෙම මූලාකෘතියේ ස්ථාන ආසන්න වශයෙනි.",
+    ta: "கடவுச்சீட்டு அலுவலகங்களும் மாவட்டச் செயலகங்களும். இந்த முன்மாதிரியில் இடங்கள் தோராயமானவை.",
+  },
+  "ld.mapPassport": { en: "Passport office", si: "විදේශ ගමන් බලපත්‍ර කාර්යාලය", ta: "கடவுச்சீட்டு அலுவலகம்" },
+  "ld.mapDistrict": { en: "District secretariat", si: "දිස්ත්‍රික් ලේකම් කාර්යාලය", ta: "மாவட்டச் செயலகம்" },
+  "ld.mapOffline": {
+    en: "Office pins need the LakCivics server, which isn't reachable right now.",
+    si: "කාර්යාල සලකුණු සඳහා LakCivics සේවාදායකය අවශ්‍යයි, එය දැන් ළඟා විය නොහැක.",
+    ta: "அலுவலகக் குறிகளுக்கு LakCivics சேவையகம் தேவை; அது இப்போது கிடைக்கவில்லை.",
+  },
+
+  "ld.loopTitle": { en: "The closed loop", si: "සංවෘත චක්‍රය", ta: "மூடிய சுழற்சி" },
+  "ld.loopSub": {
+    en: "Every failed check becomes evidence. Every approved fix reaches the next citizen.",
+    si: "අසමත් වන සෑම පරීක්ෂාවක්ම සාක්ෂියක් වේ. අනුමත සෑම නිවැරදි කිරීමක්ම ඊළඟ පුරවැසියාට ළඟා වේ.",
+    ta: "தோல்வியடையும் ஒவ்வொரு சரிபார்ப்பும் சான்றாகிறது. அங்கீகரிக்கப்பட்ட ஒவ்வொரு திருத்தமும் அடுத்த குடிமகனைச் சென்றடைகிறது.",
+  },
+  "ld.loop1": { en: "Citizen checks", si: "පුරවැසියා පරීක්ෂා කරයි", ta: "குடிமகன் சரிபார்க்கிறார்" },
+  "ld.loop2": { en: "Blocker recorded", si: "බාධකය සටහන් වේ", ta: "தடை பதிவாகிறது" },
+  "ld.loop3": { en: "Gemini compares sources", si: "Gemini මූලාශ්‍ර සසඳයි", ta: "Gemini மூலங்களை ஒப்பிடுகிறது" },
+  "ld.loop4": { en: "Officer approves", si: "නිලධාරියා අනුමත කරයි", ta: "அதிகாரி அங்கீகரிக்கிறார்" },
+  "ld.loop5": { en: "Updated rule live", si: "යාවත්කාලීන නීතිය ක්‍රියාත්මකයි", ta: "புதுப்பித்த விதி நடைமுறையில்" },
+
+  "ld.privTitle": { en: "Privacy and responsible AI", si: "රහස්‍යතාව සහ වගකිවයුතු AI", ta: "தனியுரிமையும் பொறுப்பான AI யும்" },
+  "ld.priv1": { en: "Advises, never decides", si: "උපදෙස් දෙයි, කිසි විටෙක තීරණය නොකරයි", ta: "ஆலோசனை மட்டும், முடிவு அல்ல" },
+  "ld.priv1d": {
+    en: "LakCivics tells you what to fix. The office still makes every decision.",
+    si: "නිවැරදි කළ යුතු දේ LakCivics ඔබට කියයි. සෑම තීරණයක්ම තවමත් කාර්යාලය ගනී.",
+    ta: "எதைச் சரிசெய்ய வேண்டும் என்று LakCivics சொல்கிறது. ஒவ்வொரு முடிவையும் அலுவலகமே எடுக்கிறது.",
+  },
+  "ld.priv2": { en: "Every finding has a source", si: "සෑම සොයාගැනීමකටම මූලාශ්‍රයක් ඇත", ta: "ஒவ்வொரு கண்டுபிடிப்புக்கும் மூலம் உண்டு" },
+  "ld.priv2d": {
+    en: "Each result links to the official text it comes from.",
+    si: "සෑම ප්‍රතිඵලයක්ම එය පැමිණෙන නිල පාඨයට සම්බන්ධ වේ.",
+    ta: "ஒவ்வொரு முடிவும் அது வரும் அதிகாரப்பூர்வ உரையுடன் இணைக்கப்பட்டுள்ளது.",
+  },
+  "ld.priv3": { en: "People approve rule changes", si: "නීති වෙනස්කම් මිනිසුන් අනුමත කරයි", ta: "விதி மாற்றங்களை மனிதர்கள் அங்கீகரிக்கின்றனர்" },
+  "ld.priv3d": {
+    en: "Gemini proposes. Only an officer can change a rule, and every change is logged.",
+    si: "Gemini යෝජනා කරයි. නීතියක් වෙනස් කළ හැක්කේ නිලධාරියෙකුට පමණි, සෑම වෙනසක්ම සටහන් වේ.",
+    ta: "Gemini முன்மொழிகிறது. ஒரு அதிகாரி மட்டுமே விதியை மாற்ற முடியும்; ஒவ்வொரு மாற்றமும் பதிவாகிறது.",
+  },
+  "ld.priv4": { en: "Districts, not people", si: "දිස්ත්‍රික්ක, පුද්ගලයන් නොවේ", ta: "மாவட்டங்கள், தனிநபர்கள் அல்ல" },
+  "ld.priv4d": {
+    en: "Officers see totals by district. Districts with fewer than 5 events show no number.",
+    si: "නිලධාරීන් දිස්ත්‍රික්ක අනුව එකතුව දකී. සිදුවීම් 5 ට අඩු දිස්ත්‍රික්කවල අංකයක් නොපෙන්වයි.",
+    ta: "அதிகாரிகள் மாவட்ட வாரியான மொத்தங்களைப் பார்க்கின்றனர். 5 க்குக் குறைவான நிகழ்வுகள் உள்ள மாவட்டங்களுக்கு எண் காட்டப்படாது.",
+  },
+  "ld.priv5": { en: "Files are deleted after reading", si: "කියවීමෙන් පසු ගොනු මකා දමයි", ta: "படித்த பின் கோப்புகள் நீக்கப்படும்" },
+  "ld.priv5d": {
+    en: "Uploads are read for the check and then deleted. Your report stays in your account until you delete it.",
+    si: "උඩුගත කළ ගොනු පරීක්ෂාව සඳහා කියවා පසුව මකා දමයි. ඔබ මකන තුරු ඔබේ වාර්තාව ඔබේ ගිණුමේ පවතී.",
+    ta: "பதிவேற்றங்கள் சரிபார்ப்புக்காகப் படிக்கப்பட்டுப் பின் நீக்கப்படும். நீங்கள் நீக்கும் வரை உங்கள் அறிக்கை உங்கள் கணக்கில் இருக்கும்.",
+  },
+  "ld.priv6": { en: "No faked AI answers", si: "ව්‍යාජ AI පිළිතුරු නැත", ta: "போலி AI பதில்கள் இல்லை" },
+  "ld.priv6d": {
+    en: "If Gemini is busy, you see an error, never a made-up result. Demo cases use synthetic documents only.",
+    si: "Gemini කාර්යබහුල නම්, ඔබට පෙනෙන්නේ දෝෂයකි, කිසි විටෙක ගොතන ලද ප්‍රතිඵලයක් නොවේ. Demo අවස්ථා කෘත්‍රිම ලේඛන පමණක් භාවිත කරයි.",
+    ta: "Gemini பரபரப்பாக இருந்தால், பிழைச் செய்தி காட்டப்படும்; ஒருபோதும் புனையப்பட்ட முடிவு அல்ல. டெமோ வழக்குகள் செயற்கை ஆவணங்களை மட்டுமே பயன்படுத்துகின்றன.",
+  },
+
+  "ld.builtTitle": { en: "Built with Google AI", si: "Google AI සමඟ ගොඩනැගූ", ta: "Google AI கொண்டு உருவாக்கப்பட்டது" },
+  "ld.builtGemini": {
+    en: "Reads documents, writes reports in three languages and compares official sources.",
+    si: "ලේඛන කියවයි, භාෂා තුනකින් වාර්තා ලියයි, නිල මූලාශ්‍ර සසඳයි.",
+    ta: "ஆவணங்களைப் படிக்கிறது, மூன்று மொழிகளில் அறிக்கைகள் எழுதுகிறது, அதிகாரப்பூர்வ மூலங்களை ஒப்பிடுகிறது.",
+  },
+  "ld.builtEmbed": {
+    en: "Finds the official passage behind each rule.",
+    si: "සෑම නීතියක් පිටුපසම ඇති නිල ඡේදය සොයා ගනී.",
+    ta: "ஒவ்வொரு விதியின் பின்னாலும் உள்ள அதிகாரப்பூர்வப் பகுதியைக் கண்டறிகிறது.",
+  },
+  "ld.builtAdk": {
+    en: "Runs the agents step by step, with a trace for every run.",
+    si: "සෑම ධාවනයකටම අනුරේඛනයක් සමඟ, agents පියවරෙන් පියවර ධාවනය කරයි.",
+    ta: "ஒவ்வொரு ஓட்டத்திற்கும் தடத்துடன், முகவர்களைப் படிப்படியாக இயக்குகிறது.",
+  },
+  "ld.builtFirebase": {
+    en: "Google sign-in for citizens and officers.",
+    si: "පුරවැසියන් සහ නිලධාරීන් සඳහා Google පුරනය.",
+    ta: "குடிமக்களுக்கும் அதிகாரிகளுக்கும் Google உள்நுழைவு.",
+  },
+
+  "ld.faqTitle": { en: "Questions", si: "ප්‍රශ්න", ta: "கேள்விகள்" },
+  "ld.q1": { en: "Is this an official government service?", si: "මෙය නිල රජයේ සේවාවක්ද?", ta: "இது அதிகாரப்பூர்வ அரசு சேவையா?" },
+  "ld.a1": {
+    en: "No. LakCivics is a prototype built for the Google AI Kasthiram 2026 hackathon. Always follow the office's own instructions.",
+    si: "නැත. LakCivics යනු Google AI Kasthiram 2026 hackathon සඳහා ගොඩනැගූ මූලාකෘතියකි. සැමවිටම කාර්යාලයේම උපදෙස් අනුගමනය කරන්න.",
+    ta: "இல்லை. LakCivics என்பது Google AI Kasthiram 2026 hackathon க்காக உருவாக்கப்பட்ட முன்மாதிரி. எப்போதும் அலுவலகத்தின் சொந்த அறிவுறுத்தல்களைப் பின்பற்றவும்.",
+  },
+  "ld.q2": { en: "Does it submit my application?", si: "එය මගේ අයදුම්පත ඉදිරිපත් කරනවාද?", ta: "இது என் விண்ணப்பத்தைச் சமர்ப்பிக்குமா?" },
+  "ld.a2": {
+    en: "No. It checks your documents so you arrive with everything. You still apply at the office.",
+    si: "නැත. ඔබ සියල්ල රැගෙන පැමිණෙන ලෙස එය ඔබේ ලේඛන පරීක්ෂා කරයි. ඔබ තවමත් කාර්යාලයේදී අයදුම් කරයි.",
+    ta: "இல்லை. நீங்கள் எல்லாவற்றுடனும் வருவதற்காக இது உங்கள் ஆவணங்களைச் சரிபார்க்கிறது. நீங்கள் இன்னும் அலுவலகத்தில்தான் விண்ணப்பிக்க வேண்டும்.",
+  },
+  "ld.q3": { en: "Can I upload my real documents?", si: "මගේ සැබෑ ලේඛන උඩුගත කළ හැකිද?", ta: "என் உண்மையான ஆவணங்களைப் பதிவேற்றலாமா?" },
+  "ld.a3": {
+    en: "Please don't. This prototype is for testing with the sample cases or made-up documents.",
+    si: "කරුණාකර එසේ නොකරන්න. මෙම මූලාකෘතිය නියැදි අවස්ථා හෝ ගොතන ලද ලේඛන සමඟ පරීක්ෂා කිරීම සඳහාය.",
+    ta: "தயவுசெய்து வேண்டாம். இந்த முன்மாதிரி மாதிரி வழக்குகள் அல்லது புனையப்பட்ட ஆவணங்களுடன் சோதிப்பதற்கானது.",
+  },
+  "ld.q4": { en: "Which languages does it support?", si: "එය සහාය දක්වන භාෂා මොනවාද?", ta: "இது எந்த மொழிகளை ஆதரிக்கிறது?" },
+  "ld.a4": {
+    en: "English, Sinhala and Tamil, for both the app and the report.",
+    si: "යෙදුම සහ වාර්තාව යන දෙකටම ඉංග්‍රීසි, සිංහල සහ දෙමළ.",
+    ta: "செயலிக்கும் அறிக்கைக்கும் ஆங்கிலம், சிங்களம், தமிழ்.",
+  },
+  "ld.q5": { en: "Which services are covered?", si: "ආවරණය වන සේවා මොනවාද?", ta: "எந்தச் சேவைகள் உள்ளடக்கப்பட்டுள்ளன?" },
+  "ld.a5": {
+    en: "Passport applications for now. The same rules engine can take on other services.",
+    si: "දැනට විදේශ ගමන් බලපත්‍ර අයදුම්පත් පමණි. එම නීති එන්ජිමට වෙනත් සේවා ද භාර ගත හැක.",
+    ta: "தற்போது கடவுச்சீட்டு விண்ணப்பங்கள் மட்டும். அதே விதி இயந்திரம் பிற சேவைகளையும் ஏற்கலாம்.",
+  },
+  "ld.footerBuilt": {
+    en: "Built for Google AI Kasthiram 2026 · Track 1, Government Digitalisation",
+    si: "Google AI Kasthiram 2026 සඳහා ගොඩනැගූ · පථය 1, රජයේ ඩිජිටල්කරණය",
+    ta: "Google AI Kasthiram 2026 க்காக உருவாக்கப்பட்டது · தடம் 1, அரசு டிஜிட்டல் மயமாக்கல்",
+  },
+} as const;

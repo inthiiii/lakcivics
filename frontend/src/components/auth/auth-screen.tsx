@@ -217,7 +217,10 @@ function SignInStep({ mode, onSwitch }: { mode: Mode; onSwitch: (m: Mode) => voi
 function ProfileStep() {
   const { t, lang } = useI18n();
   const { user, saveProfile, signOut } = useAuth();
-  const [role, setRole] = useState<Role>("citizen");
+  // The landing page's "I work at a public office" button links to /register?as=officer.
+  const [role, setRole] = useState<Role>(() =>
+    new URLSearchParams(window.location.search).get("as") === "officer" ? "officer" : "citizen",
+  );
   const [language, setLanguage] = useState<Lang>(lang);
   const [district, setDistrict] = useState<string>("");
   const [invite, setInvite] = useState("");

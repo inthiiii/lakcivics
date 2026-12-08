@@ -17,6 +17,7 @@ from app.officer import router as officer_router
 from app.uploads import read_uploads, temp_files
 from app.users import router as users_router
 from schemas.models import LanguageCode, PreflightReport, TraceStep
+from tools.offices import DISTRICT_CENTRES, PASSPORT_OFFICES
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +64,15 @@ async def add_security_headers(request: Request, call_next):
     response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     return response
+
+
+@app.get("/offices")
+def offices() -> dict:
+    """Approximate office locations for the public map preview (illustrative, not an official directory)."""
+    return {
+        "passport_offices": [{"name": n, "lat": lat, "lng": lng} for n, lat, lng in PASSPORT_OFFICES],
+        "district_offices": [{"district": d, "lat": lat, "lng": lng} for d, (lat, lng) in sorted(DISTRICT_CENTRES.items())],
+    }
 
 
 @app.get("/health")

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import type { Lang } from "@/lib/api";
+import { landingStrings } from "@/lib/strings-landing";
 import { officerStrings } from "@/lib/strings-officer";
 import { preflightStrings } from "@/lib/strings-preflight";
 
@@ -119,6 +120,7 @@ const strings = {
   },
   ...preflightStrings,
   ...officerStrings,
+  ...landingStrings,
 } as const;
 
 export type StringKey = keyof typeof strings;
