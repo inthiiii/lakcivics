@@ -280,7 +280,17 @@ def build_coordinator() -> SequentialAgent:
     )
 
 
-async def run_preflight_inputs(
+# Which session-state trace keys each ADK agent writes, in pipeline order.
+AGENT_TRACE_KEYS: dict[str, list[str]] = {
+    "document_intelligence": ["trace_document_agent"],
+    "policy_retrieval": ["trace_policy_agent"],
+    "checks_and_journey": ["trace_checks_tool", "trace_journey_tool"],
+    "report_writer": ["trace_report_agent"],
+}
+PIPELINE_STAGES = list(AGENT_TRACE_KEYS)
+
+
+async def stream_preflight_inputs(
     *,
     case_id: str,
     service: str,
@@ -289,8 +299,12 @@ async def run_preflight_inputs(
     file_paths: list[Path],
     language: LanguageCode = "en",
     rules_path: Path | None = None,
-) -> tuple[PreflightReport, list[TraceStep]]:
-    """Run the full ADK preflight pipeline on structured inputs and local files."""
+) -> AsyncGenerator[dict[str, Any], None]:
+    """Run the ADK pipeline, yielding a progress event as each agent finishes.
+
+    Yields {"type": "stage", "agent": name, "traces": [...]} per agent, then
+    {"type": "result", "report": PreflightReport, "trace": [TraceStep], "rules": [Rule]}.
+    """
     session_service = InMemorySessionService()
     session_id = f"preflight-{uuid.uuid4().hex[:12]}"
     user_id = "anonymous-citizen"
@@ -314,45 +328,62 @@ async def run_preflight_inputs(
         state=initial_state,
     )
 
-    coordinator = build_coordinator()
-    runner = Runner(
-        app_name=app_name,
-        agent=coordinator,
-        session_service=session_service,
-    )
-
+    runner = Runner(app_name=app_name, agent=build_coordinator(), session_service=session_service)
     trigger_message = types.Content(
         role="user",
         parts=[types.Part.from_text(text=f"Run passport preflight check for case {case_id}.")],
     )
 
-    async for _event in runner.run_async(
-        user_id=user_id,
-        session_id=session_id,
-        new_message=trigger_message,
-    ):
-        pass
+    async for event in runner.run_async(user_id=user_id, session_id=session_id, new_message=trigger_message):
+        keys = AGENT_TRACE_KEYS.get(event.author or "")
+        delta = event.actions.state_delta if event.actions else None
+        if keys and delta:
+            yield {
+                "type": "stage",
+                "agent": event.author,
+                "traces": [delta[k] for k in keys if k in delta],
+            }
 
-    final_session = await session_service.get_session(
-        app_name=app_name,
-        user_id=user_id,
-        session_id=session_id,
-    )
+    final_session = await session_service.get_session(app_name=app_name, user_id=user_id, session_id=session_id)
     assert final_session is not None
     state = final_session.state
-
-    report = PreflightReport.model_validate(state["preflight_report"])
-    trace_keys = [
-        "trace_document_agent",
-        "trace_policy_agent",
-        "trace_checks_tool",
-        "trace_journey_tool",
-        "trace_report_agent",
-    ]
     traces = [
-        TraceStep.model_validate(state[key]) for key in trace_keys if key in state
+        TraceStep.model_validate(state[key])
+        for keys in AGENT_TRACE_KEYS.values()
+        for key in keys
+        if key in state
     ]
-    return report, traces
+    yield {
+        "type": "result",
+        "report": PreflightReport.model_validate(state["preflight_report"]),
+        "trace": traces,
+        "rules": [Rule.model_validate(r) for r in state.get("applicable_rules", [])],
+    }
+
+
+async def run_preflight_inputs(
+    *,
+    case_id: str,
+    service: str,
+    answers: dict[str, Any],
+    district: str,
+    file_paths: list[Path],
+    language: LanguageCode = "en",
+    rules_path: Path | None = None,
+) -> tuple[PreflightReport, list[TraceStep]]:
+    """Run the full ADK preflight pipeline on structured inputs and local files."""
+    async for item in stream_preflight_inputs(
+        case_id=case_id,
+        service=service,
+        answers=answers,
+        district=district,
+        file_paths=file_paths,
+        language=language,
+        rules_path=rules_path,
+    ):
+        if item["type"] == "result":
+            return item["report"], item["trace"]
+    raise RuntimeError("Preflight pipeline finished without a report")
 
 
 async def run_preflight(

@@ -6,6 +6,7 @@ from sqlmodel import Session, SQLModel, create_engine
 
 from app.config import get_settings
 from schemas.models import CheckResult, FrictionEvent
+from schemas.checks import PreflightCheck  # noqa: F401  (registers the table)
 from schemas.users import UserProfile  # noqa: F401  (registers the table)
 
 

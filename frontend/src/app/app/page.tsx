@@ -3,6 +3,7 @@
 import { ArrowRight, FileCheck2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
+import { CheckList } from "@/components/preflight/check-list";
 import { buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -43,8 +44,8 @@ export default function CitizenHome() {
 
       <section>
         <h2 className="text-xl font-semibold">{t("home.recent")}</h2>
-        <div className="mt-4 rounded-2xl border border-dashed bg-card px-6 py-10 text-center text-muted-foreground">
-          {t("home.none")}
+        <div className="mt-4">
+          <CheckList limit={3} />
         </div>
       </section>
 

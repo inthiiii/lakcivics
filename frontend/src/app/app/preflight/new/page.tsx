@@ -1,9 +1,410 @@
-import { ComingNext } from "@/components/shell/coming-next";
+"use client";
 
-export default function NewPreflightPage() {
+import { ArrowLeft, ArrowRight, FileText, FlaskConical, ShieldCheck, Upload, X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/components/auth/auth-provider";
+import { ChoiceGroup } from "@/components/preflight/choice";
+import { RunProgress } from "@/components/preflight/run-progress";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { api, DISTRICTS } from "@/lib/api";
+import { runCheck, type Answers, type SampleCase, type Stage, type Trace } from "@/lib/checks";
+import { useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+
+const MAX_BYTES = 10 * 1024 * 1024;
+const ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp";
+const OK_EXT = /\.(pdf|jpe?g|png|webp)$/i;
+
+type Draft = Partial<Omit<Answers, "age">> & { age: string };
+
+export default function NewCheckPage() {
+  const { t, lang } = useI18n();
+  const { profile } = useAuth();
+  const router = useRouter();
+  const reduce = useReducedMotion();
+
+  const [step, setStep] = useState<0 | 1 | 2>(0);
+  const [draft, setDraft] = useState<Draft>({ age: "" });
+  const [district, setDistrict] = useState(profile?.district ?? "Colombo");
+  const [files, setFiles] = useState<File[]>([]);
+  const [sample, setSample] = useState<SampleCase | null>(null);
+  const [samples, setSamples] = useState<SampleCase[]>([]);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [done, setDone] = useState<Map<Stage, Trace[]>>(new Map());
+  const [runError, setRunError] = useState<string | null>(null);
+  const abort = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    api<SampleCase[]>("/checks/samples").then(setSamples).catch(() => setSamples([]));
+    return () => abort.current?.abort();
+  }, []);
+
+  // Each step starts at the top of the page.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  }, [step, reduce]);
+
+  const age = Number(draft.age);
+  const ageValid = draft.age.trim() !== "" && Number.isInteger(age) && age >= 0 && age <= 120;
+  const aboutComplete =
+    ageValid &&
+    draft.application_type !== undefined &&
+    draft.name_changed !== undefined &&
+    draft.fee_ready !== undefined &&
+    draft.appointment_booked !== undefined;
+
+  function set<K extends keyof Draft>(key: K, value: Draft[K]) {
+    setDraft((d) => ({ ...d, [key]: value }));
+    setFormError(null);
+    if (sample) setSample(null); // edited answers no longer match the sample
+  }
+
+  function pickSample(s: SampleCase) {
+    setSample(s);
+    setFiles([]);
+    setDraft({ ...s.answers, age: String(s.answers.age) });
+    setDistrict(s.district);
+    setFormError(null);
+  }
+
+  function addFiles(list: FileList | null) {
+    if (!list) return;
+    const incoming = Array.from(list);
+    const good = incoming.filter((f) => OK_EXT.test(f.name) && f.size <= MAX_BYTES);
+    if (good.length < incoming.length) setFormError(t("pf.badFile"));
+    else setFormError(null);
+    setSample(null);
+    setFiles((prev) => [...prev, ...good].slice(0, 10));
+  }
+
+  async function start() {
+    if (!aboutComplete) return;
+    if (!sample && files.length === 0) {
+      setFormError(t("pf.needDocs"));
+      return;
+    }
+    setStep(2);
+    setDone(new Map());
+    setRunError(null);
+    abort.current = new AbortController();
+    let finished = false;
+    try {
+      await runCheck(
+        {
+          answers: { ...(draft as Omit<Answers, "age">), age },
+          district,
+          language: lang,
+          files,
+          sampleCase: sample?.id,
+        },
+        (e) => {
+          if (e.type === "stage") setDone((m) => new Map(m).set(e.agent, e.traces));
+          if (e.type === "error") setRunError(e.message);
+          if (e.type === "result") {
+            finished = true;
+            router.replace(`/app/checks/${e.id}`);
+          }
+        },
+        abort.current.signal,
+      );
+      if (!finished && !abort.current.signal.aborted) setRunError((m) => m ?? t("pf.failed"));
+    } catch (e) {
+      setRunError(e instanceof Error ? e.message : t("pf.failed"));
+    }
+  }
+
+  const steps = [t("pf.step1"), t("pf.step2"), t("pf.step3")];
+  const slide = reduce
+    ? {}
+    : { initial: { opacity: 0, x: 24 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -24 }, transition: { duration: 0.22 } };
+
   return (
-    <ComingNext title="Passport check" phase="Phase 3">
-      Answer a few questions, upload your documents, and watch the agents check them live.
-    </ComingNext>
+    <div className="mx-auto max-w-2xl">
+      <h1 className="text-3xl font-semibold">{t("pf.title")}</h1>
+      <p className="mt-1 text-muted-foreground">{t("pf.sub")}</p>
+
+      <ol className="mt-8 flex items-center gap-2" aria-label="Progress">
+        {steps.map((label, i) => (
+          <li key={label} className="flex flex-1 items-center gap-2" aria-current={step === i ? "step" : undefined}>
+            <span
+              className={cn(
+                "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+                i < step ? "bg-success text-white" : i === step ? "bg-brand text-white" : "bg-muted text-muted-foreground",
+              )}
+            >
+              {i + 1}
+            </span>
+            <span className={cn("text-sm", i === step ? "font-medium text-ink" : "text-muted-foreground")}>{label}</span>
+            {i < steps.length - 1 && <span aria-hidden className="mx-1 h-px flex-1 bg-border" />}
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-8">
+        <AnimatePresence mode="wait" initial={false}>
+          {step === 0 && (
+            <motion.form
+              key="about"
+              {...slide}
+              className="space-y-7"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (aboutComplete) setStep(1);
+              }}
+            >
+              <div>
+                <Label htmlFor="age" className="text-[0.95rem] text-ink">
+                  {t("pf.age")}
+                </Label>
+                <p className="mt-0.5 text-sm text-muted-foreground">{t("pf.ageHint")}</p>
+                <Input
+                  id="age"
+                  inputMode="numeric"
+                  value={draft.age}
+                  onChange={(e) => set("age", e.target.value.replace(/[^0-9]/g, "").slice(0, 3))}
+                  aria-invalid={draft.age !== "" && !ageValid}
+                  className="mt-3 h-12 max-w-32 rounded-xl text-base"
+                />
+                {draft.age !== "" && !ageValid && <p className="mt-1 text-sm text-danger">{t("pf.ageError")}</p>}
+              </div>
+
+              <ChoiceGroup
+                name="type"
+                legend={t("pf.type")}
+                value={draft.application_type}
+                onChange={(v) => set("application_type", v)}
+                options={[
+                  { value: "first_time", label: t("pf.first") },
+                  { value: "renewal", label: t("pf.renewal") },
+                ]}
+              />
+              <ChoiceGroup
+                name="name"
+                legend={t("pf.nameChanged")}
+                hint={t("pf.nameChangedHint")}
+                value={draft.name_changed}
+                onChange={(v) => set("name_changed", v)}
+                options={[
+                  { value: true, label: t("common.yes") },
+                  { value: false, label: t("common.no") },
+                ]}
+              />
+              <ChoiceGroup
+                name="fee"
+                legend={t("pf.fee")}
+                value={draft.fee_ready}
+                onChange={(v) => set("fee_ready", v)}
+                options={[
+                  { value: true, label: t("common.yes") },
+                  { value: false, label: t("common.no") },
+                ]}
+              />
+              <ChoiceGroup
+                name="appt"
+                legend={t("pf.appt")}
+                value={draft.appointment_booked}
+                onChange={(v) => set("appointment_booked", v)}
+                options={[
+                  { value: true, label: t("common.yes") },
+                  { value: false, label: t("common.no") },
+                ]}
+              />
+
+              <div>
+                <Label htmlFor="district" className="text-[0.95rem] text-ink">
+                  {t("pf.district")}
+                </Label>
+                <p className="mt-0.5 text-sm text-muted-foreground">{t("pf.districtHint")}</p>
+                <select
+                  id="district"
+                  value={district}
+                  onChange={(e) => setDistrict(e.target.value)}
+                  className="mt-3 h-12 w-full max-w-xs rounded-xl border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {DISTRICTS.map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex justify-end border-t pt-6">
+                <Button type="submit" size="xl" disabled={!aboutComplete}>
+                  {t("common.continue")}
+                  <ArrowRight aria-hidden />
+                </Button>
+              </div>
+            </motion.form>
+          )}
+
+          {step === 1 && (
+            <motion.div key="docs" {...slide} className="space-y-6">
+              {sample ? (
+                <div className="rounded-2xl border border-ai/40 bg-review-container/40 p-5">
+                  <p className="flex items-center gap-2 font-medium text-ink">
+                    <FlaskConical className="size-4 text-review-on" aria-hidden />
+                    {t("pf.sampleUsing")}: {t(`sample.${sample.id}` as "sample.case_01")}
+                  </p>
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {sample.files.map((f) => (
+                      <li key={f} className="flex items-center gap-1.5 rounded-lg bg-card px-2.5 py-1 text-sm">
+                        <FileText className="size-3.5 text-muted-foreground" aria-hidden />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <Button variant="link" className="mt-2 h-auto px-0" onClick={() => setSample(null)}>
+                    {t("pf.sampleClear")}
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <h2 className="text-lg font-semibold">{t("pf.uploadTitle")}</h2>
+                    <p className="mt-0.5 text-sm text-muted-foreground">{t("pf.uploadHint")}</p>
+                  </div>
+                  <Dropzone onFiles={addFiles} label={t("pf.drop")} />
+                  {files.length > 0 && (
+                    <ul className="space-y-2">
+                      {files.map((f, i) => (
+                        <li key={`${f.name}-${i}`} className="flex items-center gap-3 rounded-xl border bg-card px-4 py-2.5 text-sm">
+                          <FileText className="size-4 shrink-0 text-brand" aria-hidden />
+                          <span className="min-w-0 flex-1 truncate">{f.name}</span>
+                          <span className="text-xs text-muted-foreground">{(f.size / 1024).toFixed(0)} KB</span>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`${t("pf.remove")} ${f.name}`}
+                            onClick={() => setFiles((prev) => prev.filter((_, j) => j !== i))}
+                          >
+                            <X aria-hidden />
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              )}
+
+              {!sample && samples.length > 0 && (
+                <div>
+                  <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                    <span className="h-px flex-1 bg-border" />
+                    {t("pf.or")}
+                    <span className="h-px flex-1 bg-border" />
+                  </div>
+                  <h2 className="mt-5 flex items-center gap-2 font-semibold">
+                    <FlaskConical className="size-4 text-review-on" aria-hidden />
+                    {t("pf.sampleTitle")}
+                  </h2>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{t("pf.sampleNote")}</p>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                    {samples.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => pickSample(s)}
+                        className="rounded-xl border bg-card p-3 text-left text-sm transition-colors hover:border-brand/50 hover:bg-brand-container/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                      >
+                        <span className="font-medium text-ink">{t(`sample.${s.id}` as "sample.case_01")}</span>
+                        <span className="mt-1 block text-xs text-muted-foreground">
+                          {s.district} · {s.files.length} files
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {formError && (
+                <p role="alert" className="text-sm text-danger">
+                  {formError}
+                </p>
+              )}
+
+              <p className="flex items-start gap-2 text-sm text-muted-foreground">
+                <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
+                {t("pf.privacy")}
+              </p>
+
+              <div className="flex justify-between gap-3 border-t pt-6">
+                <Button variant="ghost" size="xl" onClick={() => setStep(0)}>
+                  <ArrowLeft aria-hidden />
+                  {t("common.back")}
+                </Button>
+                <Button size="xl" onClick={start} disabled={!sample && files.length === 0}>
+                  {t("pf.run")}
+                  <ArrowRight aria-hidden />
+                </Button>
+              </div>
+            </motion.div>
+          )}
+
+          {step === 2 && (
+            <motion.div key="run" {...slide}>
+              <h2 className="text-xl font-semibold">{runError ? t("pf.failed") : t("pf.running")}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{runError ?? t("pf.runningSub")}</p>
+              <div className="mt-6">
+                <RunProgress done={done} failed={!!runError} />
+              </div>
+              {runError && (
+                <div className="mt-6 flex justify-between gap-3">
+                  <Button variant="ghost" size="xl" onClick={() => setStep(1)}>
+                    <ArrowLeft aria-hidden />
+                    {t("pf.edit")}
+                  </Button>
+                  <Button size="xl" onClick={start}>
+                    {t("pf.retry")}
+                  </Button>
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+function Dropzone({ onFiles, label }: { onFiles: (f: FileList | null) => void; label: string }) {
+  const [over, setOver] = useState(false);
+  return (
+    <label
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        onFiles(e.dataTransfer.files);
+      }}
+      className={cn(
+        "flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 border-dashed bg-card px-6 py-10 text-center transition-colors",
+        "has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
+        over ? "border-brand bg-brand-container/50" : "hover:border-brand/50",
+      )}
+    >
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-container text-brand">
+        <Upload className="size-5" aria-hidden />
+      </span>
+      <span className="font-medium text-ink">{label}</span>
+      <input
+        type="file"
+        multiple
+        accept={ACCEPT}
+        className="sr-only"
+        onChange={(e) => {
+          onFiles(e.target.files);
+          e.target.value = "";
+        }}
+      />
+    </label>
   );
 }

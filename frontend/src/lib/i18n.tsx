@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import type { Lang } from "@/lib/api";
+import { preflightStrings } from "@/lib/strings-preflight";
 
 // UI strings for the app frame and auth. Sinhala and Tamil need a fluent review by the team
 // before the demo (see the master plan, Responsible AI section).
@@ -111,10 +112,11 @@ const strings = {
     ta: "இன்னும் சரிபார்ப்புகள் இல்லை. உங்கள் அறிக்கைகள் இங்கே தோன்றும்.",
   },
   "home.privacy": {
-    en: "Your documents are read once and deleted. Only anonymous counts are kept.",
-    si: "ඔබේ ලේඛන එක් වරක් කියවා මකා දමයි. නිර්නාමික ගණන් පමණක් තබා ගනී.",
-    ta: "உங்கள் ஆவணங்கள் ஒருமுறை படிக்கப்பட்டு நீக்கப்படும். பெயரற்ற எண்ணிக்கைகள் மட்டுமே வைக்கப்படும்.",
+    en: "Your documents are read once and deleted. Only your report is kept, and you can delete it.",
+    si: "ඔබේ ලේඛන එක් වරක් කියවා මකා දමයි. ඔබේ වාර්තාව පමණක් තබා ගන්නා අතර ඔබට එය මකා දැමිය හැක.",
+    ta: "உங்கள் ஆவணங்கள் ஒருமுறை படிக்கப்பட்டு நீக்கப்படும். உங்கள் அறிக்கை மட்டுமே வைக்கப்படும்; அதை நீக்கலாம்.",
   },
+  ...preflightStrings,
 } as const;
 
 export type StringKey = keyof typeof strings;
