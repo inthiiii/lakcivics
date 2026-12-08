@@ -1,0 +1,232 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  LakCivics design tokens.
+  Brand colours come from the logo; structure follows Material 3.
+  Status always pairs colour with an icon and a label.
+*/
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
+  --font-heading: var(--font-display), var(--font-body), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono);
+
+  /* Brand */
+  --color-ink: var(--ink);
+  --color-brand: var(--brand);
+  --color-brand-container: var(--brand-container);
+  --color-success: var(--success);
+  --color-success-container: var(--success-container);
+  --color-success-on: var(--success-on);
+  --color-danger: var(--danger);
+  --color-danger-container: var(--danger-container);
+  --color-danger-on: var(--danger-on);
+  --color-review: var(--review);
+  --color-review-container: var(--review-container);
+  --color-review-on: var(--review-on);
+  --color-unknown-container: var(--unknown-container);
+  --color-unknown-on: var(--unknown-on);
+  --color-ai: var(--ai);
+  --color-surface: var(--surface);
+
+  /* shadcn roles */
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* Brand palette */
+  --ink: #0f2645;
+  --brand: #1a66d9;
+  --brand-container: #e8f0fe;
+  --success: #1e8e5a;
+  --success-container: #e6f4ec;
+  --success-on: #0e5c38;
+  --danger: #d93025;
+  --danger-container: #fce8e6;
+  --danger-on: #a50e0e;
+  --review: #f2a900;
+  --review-container: #fef3d6;
+  --review-on: #7a5200;
+  --unknown-container: #eef1f5;
+  --unknown-on: #3c4757;
+  --ai: #f2a900;
+  --surface: #f7f9fc;
+
+  /* Glass (floating layers over imagery or the map only) */
+  --glass-bg: rgb(255 255 255 / 0.7);
+  --glass-border: rgb(255 255 255 / 0.4);
+
+  /* shadcn roles mapped to the brand */
+  --background: #f7f9fc;
+  --foreground: #0f2645;
+  --card: #ffffff;
+  --card-foreground: #0f2645;
+  --popover: #ffffff;
+  --popover-foreground: #0f2645;
+  --primary: #1a66d9;
+  --primary-foreground: #ffffff;
+  --secondary: #e8f0fe;
+  --secondary-foreground: #0f2645;
+  --muted: #eef1f5;
+  --muted-foreground: #5b6b82;
+  --accent: #e8f0fe;
+  --accent-foreground: #0f2645;
+  --destructive: #d93025;
+  --border: #e3e8ef;
+  --input: #dadce0;
+  --ring: #1a66d9;
+  --chart-1: #1a66d9;
+  --chart-2: #1e8e5a;
+  --chart-3: #f2a900;
+  --chart-4: #0f2645;
+  --chart-5: #d93025;
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f2645;
+  --sidebar-primary: #1a66d9;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8f0fe;
+  --sidebar-accent-foreground: #0f2645;
+  --sidebar-border: #e3e8ef;
+  --sidebar-ring: #1a66d9;
+}
+
+.dark {
+  --ink: #e3ebf7;
+  --brand: #8ab4f8;
+  --brand-container: #1c3358;
+  --success: #6dd5a0;
+  --success-container: #123a28;
+  --success-on: #a8ecc6;
+  --danger: #f28b82;
+  --danger-container: #4a1512;
+  --danger-on: #fbc4be;
+  --review: #fdd663;
+  --review-container: #3d2f05;
+  --review-on: #fde7a5;
+  --unknown-container: #233047;
+  --unknown-on: #c3cddc;
+  --ai: #fdd663;
+  --surface: #0b1424;
+
+  --glass-bg: rgb(20 32 58 / 0.7);
+  --glass-border: rgb(255 255 255 / 0.12);
+
+  --background: #0b1424;
+  --foreground: #e3ebf7;
+  --card: #14203a;
+  --card-foreground: #e3ebf7;
+  --popover: #14203a;
+  --popover-foreground: #e3ebf7;
+  --primary: #8ab4f8;
+  --primary-foreground: #0b1424;
+  --secondary: #1c3358;
+  --secondary-foreground: #e3ebf7;
+  --muted: #1b2840;
+  --muted-foreground: #9aa8bd;
+  --accent: #1c3358;
+  --accent-foreground: #e3ebf7;
+  --destructive: #f28b82;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.15);
+  --ring: #8ab4f8;
+  --chart-1: #8ab4f8;
+  --chart-2: #6dd5a0;
+  --chart-3: #fdd663;
+  --chart-4: #e3ebf7;
+  --chart-5: #f28b82;
+  --sidebar: #14203a;
+  --sidebar-foreground: #e3ebf7;
+  --sidebar-primary: #8ab4f8;
+  --sidebar-primary-foreground: #0b1424;
+  --sidebar-accent: #1c3358;
+  --sidebar-accent-foreground: #e3ebf7;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: #8ab4f8;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading text-ink tracking-tight;
+  }
+  /* Sinhala and Tamil need more line height to stay readable. */
+  :lang(si),
+  :lang(ta) {
+    line-height: 1.8;
+  }
+}
+
+@layer components {
+  /* Liquid glass: only for nav, map overlays, the auth brand panel and modals. */
+  .glass {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background: var(--card);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background: var(--card);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+}
