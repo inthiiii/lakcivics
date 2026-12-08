@@ -8,7 +8,7 @@ import {
   signOut as fbSignOut,
   type User,
 } from "firebase/auth";
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, type Lang, type Profile, type Role } from "@/lib/api";
 import { firebaseConfigured, getFirebaseAuth, googleProvider } from "@/lib/firebase";
 import { useI18n } from "@/lib/i18n";
@@ -37,6 +37,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // True while startDemo is creating the demo profile, so the auth listener doesn't race it.
+  const demoPending = useRef(false);
+
   const loadProfile = useCallback(async () => {
     try {
       const p = await api<Profile>("/me");
@@ -47,6 +50,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return p;
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
+        const current = getFirebaseAuth().currentUser;
+        if (current?.isAnonymous) {
+          // A demo session never has a real profile step: wait for startDemo, or drop an orphaned session.
+          if (!demoPending.current) await fbSignOut(getFirebaseAuth());
+          return null;
+        }
         setProfile(null);
         setStatus("needs-profile");
         return null;
@@ -88,11 +97,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (role: Role) => {
       setError(null);
       const auth = getFirebaseAuth();
-      if (!auth.currentUser?.isAnonymous) await signInAnonymously(auth);
-      const p = await api<Profile>("/me/demo", { method: "POST", body: JSON.stringify({ role, language: lang }) });
-      setProfile(p);
-      setStatus("ready");
-      return p;
+      demoPending.current = true;
+      try {
+        if (!auth.currentUser?.isAnonymous) await signInAnonymously(auth);
+        const p = await api<Profile>("/me/demo", { method: "POST", body: JSON.stringify({ role, language: lang }) });
+        setProfile(p);
+        setStatus("ready");
+        return p;
+      } finally {
+        demoPending.current = false;
+      }
     },
     [lang],
   );

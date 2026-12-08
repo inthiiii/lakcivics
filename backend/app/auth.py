@@ -3,10 +3,10 @@
 from dataclasses import dataclass
 from functools import lru_cache
 
-import firebase_admin
+import google.auth.transport.requests
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from firebase_admin import auth as fb_auth
+from google.oauth2 import id_token
 
 from app.config import get_settings
 
@@ -26,24 +26,25 @@ class AuthUser:
 
 
 @lru_cache
-def _firebase_app() -> firebase_admin.App:
-    project_id = get_settings().firebase_project_id
-    if not project_id:
-        raise RuntimeError("FIREBASE_PROJECT_ID is missing from backend/.env")
-    # No credentials needed: verify_id_token only checks signatures with Google's public keys.
-    return firebase_admin.initialize_app(options={"projectId": project_id}, name="lakcivics")
+def _request() -> google.auth.transport.requests.Request:
+    # Caches Google's public signing keys between calls.
+    return google.auth.transport.requests.Request()
 
 
 def verify_token(token: str) -> AuthUser:
+    """Check a Firebase ID token against Google's public keys. No service account is needed."""
+    project_id = get_settings().firebase_project_id
+    if not project_id:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "FIREBASE_PROJECT_ID is missing from backend/.env")
     try:
-        claims = fb_auth.verify_id_token(token, app=_firebase_app(), clock_skew_seconds=10)
-    except RuntimeError as exc:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
-    except Exception as exc:  # invalid, expired or revoked token
+        claims = id_token.verify_firebase_token(token, _request(), audience=project_id, clock_skew_in_seconds=10)
+        if claims.get("iss") != f"https://securetoken.google.com/{project_id}" or not claims.get("sub"):
+            raise ValueError("token was not issued for this project")
+    except Exception as exc:  # invalid, expired or foreign token
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Your session expired. Sign in again.") from exc
     firebase_claims = claims.get("firebase", {})
     return AuthUser(
-        uid=claims["uid"],
+        uid=claims["sub"],
         email=claims.get("email"),
         name=claims.get("name"),
         provider=firebase_claims.get("sign_in_provider", "unknown"),
