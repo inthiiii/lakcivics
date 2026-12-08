@@ -14,6 +14,7 @@ from agents.document_agent import ALLOWED_EXTENSIONS
 from app.config import get_settings
 from app.db import record_friction_events
 from app.gemini import GeminiNotConfigured, get_client
+from app.users import router as users_router
 from schemas.models import LanguageCode, PreflightReport, TraceStep
 
 logger = logging.getLogger(__name__)
@@ -26,13 +27,14 @@ ALLOWED_LANGUAGES: set[str] = {"en", "si", "ta"}
 settings = get_settings()
 
 app = FastAPI(title="LakCivics API", version="0.1.0")
+app.include_router(users_router)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_origin],
     allow_credentials=True,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type", "Accept"],
+    allow_headers=["Content-Type", "Accept", "Authorization"],
 )
 
 

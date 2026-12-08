@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { CircleCheck, CircleHelp, Eye, OctagonAlert, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -28,7 +29,12 @@ export default function Home() {
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-16">
-      <p className="text-sm font-medium text-brand">LakCivics · Phase 0</p>
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-medium text-brand">LakCivics · developer check page</p>
+        <Link href="/login" className={buttonVariants({ size: "lg" })}>
+          Sign in
+        </Link>
+      </div>
       <h1 className="mt-2 text-4xl font-semibold">Zero confusion. Zero wasted journeys.</h1>
       <p className="mt-3 text-muted-foreground">
         ඔබේ අයදුම්පත ගමනට පෙර පරීක්ෂා කරන්න · உங்கள் விண்ணப்பத்தை பயணத்திற்கு முன் சரிபார்க்கவும்

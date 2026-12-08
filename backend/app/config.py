@@ -18,6 +18,12 @@ class Settings(BaseSettings):
     frontend_origin: str = "http://localhost:3000"
     database_url: str = "sqlite:///./lakcivics.db"
 
+    # Firebase Authentication. Verifying ID tokens needs only the project ID
+    # (Google's public signing keys are fetched automatically); no service account.
+    firebase_project_id: str = ""
+    # Officers register with this invite code. Empty = officer sign-up disabled.
+    officer_invite_code: str = ""
+
 
 @lru_cache
 def get_settings() -> Settings:
