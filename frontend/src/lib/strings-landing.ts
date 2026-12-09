@@ -8,11 +8,11 @@ export const landingStrings = {
   "ld.signIn": { en: "Sign in", si: "පුරනය වන්න", ta: "உள்நுழைக" },
   "ld.openApp": { en: "Open the app", si: "යෙදුම විවෘත කරන්න", ta: "செயலியைத் திறக்கவும்" },
 
-  "ld.heroEyebrow": { en: "Passport applications · Sri Lanka", si: "විදේශ ගමන් බලපත්‍ර අයදුම්පත් · ශ්‍රී ලංකාව", ta: "கடவுச்சீட்டு விண்ணப்பங்கள் · இலங்கை" },
+  "ld.heroEyebrow": { en: "Passports, NICs, licences and more · Sri Lanka", si: "ගමන් බලපත්‍ර, හැඳුනුම්පත්, බලපත්‍ර සහ තවත් · ශ්‍රී ලංකාව", ta: "கடவுச்சீட்டு, அடையாள அட்டை, உரிமங்கள் மற்றும் பல · இலங்கை" },
   "ld.heroSub": {
-    en: "LakCivics checks your passport application before you leave home, and turns every failed check into evidence that helps the office fix confusing rules.",
-    si: "LakCivics ඔබ නිවසින් පිටවීමට පෙර ඔබේ විදේශ ගමන් බලපත්‍ර අයදුම්පත පරීක්ෂා කරයි, සහ අසමත් වන සෑම පරීක්ෂාවක්ම ව්‍යාකූල නීති නිවැරදි කිරීමට කාර්යාලයට උපකාරී වන සාක්ෂියක් බවට පත් කරයි.",
-    ta: "நீங்கள் வீட்டை விட்டுப் புறப்படும் முன் LakCivics உங்கள் கடவுச்சீட்டு விண்ணப்பத்தைச் சரிபார்க்கிறது; தோல்வியடையும் ஒவ்வொரு சரிபார்ப்பையும் குழப்பமான விதிகளைச் சரிசெய்ய அலுவலகத்திற்கு உதவும் சான்றாக மாற்றுகிறது.",
+    en: "LakCivics checks your application before you leave home, and turns every failed check into evidence that helps the office fix confusing rules.",
+    si: "LakCivics ඔබ නිවසින් පිටවීමට පෙර ඔබේ අයදුම්පත පරීක්ෂා කරයි, සහ අසමත් වන සෑම පරීක්ෂාවක්ම ව්‍යාකූල නීති නිවැරදි කිරීමට කාර්යාලයට උපකාරී වන සාක්ෂියක් බවට පත් කරයි.",
+    ta: "நீங்கள் வீட்டை விட்டுப் புறப்படும் முன் LakCivics உங்கள் விண்ணப்பத்தைச் சரிபார்க்கிறது; தோல்வியடையும் ஒவ்வொரு சரிபார்ப்பையும் குழப்பமான விதிகளைச் சரிசெய்ய அலுவலகத்திற்கு உதவும் சான்றாக மாற்றுகிறது.",
   },
   "ld.ctaCitizen": { en: "I'm applying", si: "මම අයදුම් කරනවා", ta: "நான் விண்ணப்பிக்கிறேன்" },
   "ld.ctaOfficer": { en: "I work at a public office", si: "මම රජයේ කාර්යාලයක සේවය කරනවා", ta: "நான் அரசு அலுவலகத்தில் பணிபுரிகிறேன்" },
