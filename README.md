@@ -2,8 +2,9 @@
 
 **Zero confusion. Zero wasted journeys.**
 
-LakCivics checks a citizen's passport application before they leave home, and turns every failed check into
-evidence that helps the office fix confusing rules. Built on Gemini and Google ADK for Google AI Kasthiram 2026
+LakCivics checks a citizen's application for a government service (passport, NIC, driving licence,
+certificate copies, police clearance) before they leave home, and turns every failed check into evidence that
+helps the office fix confusing rules. Built on Gemini and Google ADK for Google AI Kasthiram 2026
 (Track 1: Government Digitalisation).
 
 > Prototype. Not an official government service. All demo documents and cases are synthetic.
@@ -132,7 +133,7 @@ and the next citizen is checked against the new rule version.
 
 **Google AI used:** Gemini API via the `google-genai` SDK (structured JSON output for every result), Gemini
 embeddings, Google Agent Development Kit, Firebase Authentication, Google AI Studio for prompt testing, and
-Google Antigravity for Phases 0 and 1 of the build.
+Google Antigravity for Phase 1 of the build (the AI core; see [Built with Google Antigravity](#built-with-google-antigravity)).
 
 **Stack:** Next.js 16, React 19, Tailwind 4, shadcn/ui, Motion, MapLibre (OpenFreeMap tiles) · FastAPI,
 SQLModel/SQLite, NetworkX, pytest.
@@ -223,4 +224,18 @@ Scans tracked files and the full git history for API keys, private keys and file
 
 ## AI tools used to build it
 
-Gemini API, Google ADK, Google AI Studio, Google Antigravity (Phases 0–1), and Claude Code as a coding assistant.
+Gemini API, Google ADK, Google AI Studio, Google Antigravity (Phase 1), and Claude Code as a coding assistant.
+
+### Built with Google Antigravity
+
+Phase 1, the AI core, was built in Google Antigravity on 8 Dec 2026 from the brief in
+[docs/antigravity-phase1.md](docs/antigravity-phase1.md), and committed as `dd6ab27` ("Phase 1: AI core
+(Antigravity)"). It covers the document agent, rule retrieval, the plain-code checks and journey planning, the
+report writer, the ADK coordinator, the CLI runner, the first API endpoint and their tests.
+
+| | |
+|---|---|
+| ![The Phase 1 prompt in Antigravity's agent panel](docs/antigravity/phase1-04.webp) | ![The agent's Phase 1 task list](docs/antigravity/phase1-03.webp) |
+| The Phase 1 brief given to the agent | The agent's task list for Phase 1 |
+| ![The agent writing the document agent](docs/antigravity/phase1-02.webp) | ![The agent's summary: 29 tests passing and the three sample cases in English, Sinhala and Tamil](docs/antigravity/phase1-01.webp) |
+| Writing the document agent | Summary: 29/29 tests pass; the sample cases run in English, Sinhala and Tamil |
