@@ -18,8 +18,8 @@ import { pick, useServices, type Question, type Service } from "@/lib/services";
 import { cn } from "@/lib/utils";
 
 const MAX_BYTES = 10 * 1024 * 1024;
-const ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp";
-const OK_EXT = /\.(pdf|jpe?g|png|webp)$/i;
+const ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp,.txt";
+const OK_EXT = /\.(pdf|jpe?g|png|webp|txt)$/i;
 
 /** Number answers are kept as typed text until the check starts. */
 type Draft = Record<string, string | boolean | undefined>;

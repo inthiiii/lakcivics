@@ -41,7 +41,7 @@ async def read_uploads(files: list[UploadFile]) -> list[tuple[str, bytes]]:
     for upload in files:
         ext = Path(Path(upload.filename or "").name).suffix.lower()
         if ext not in ALLOWED_EXTENSIONS:
-            raise HTTPException(400, f"{ext or 'This file type'} isn't supported. Use PDF, JPG, PNG or WEBP.")
+            raise HTTPException(400, f"{ext or 'This file type'} isn't supported. Use PDF, JPG, PNG, WEBP or TXT.")
         data = await upload.read(MAX_UPLOAD_BYTES + 1)
         if len(data) > MAX_UPLOAD_BYTES:
             raise HTTPException(413, f"Each file must be under {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.")

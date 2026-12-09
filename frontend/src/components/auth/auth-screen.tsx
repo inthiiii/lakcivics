@@ -1,9 +1,10 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BadgeCheck, Building2, Languages, Loader2, MapPinned, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Building2, Languages, Loader2, MapPinned, ShieldCheck, UserRound } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Logo } from "@/components/brand/logo";
 import { LanguageSwitcher } from "@/components/shell/language-switcher";
@@ -18,6 +19,7 @@ import { cn } from "@/lib/utils";
 type Mode = "login" | "register";
 
 export function AuthScreen({ initialMode }: { initialMode: Mode }) {
+  const { t } = useI18n();
   const [mode, setMode] = useState<Mode>(initialMode);
   const { status, profile } = useAuth();
   const router = useRouter();
@@ -58,7 +60,14 @@ export function AuthScreen({ initialMode }: { initialMode: Mode }) {
             isRegister ? "md:order-1" : "md:order-2",
           )}
         >
-          <div className="mb-8 flex justify-end">
+          <div className="mb-8 flex items-center justify-between gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 rounded-lg text-sm text-muted-foreground outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+              {t("auth.backHome")}
+            </Link>
             <LanguageSwitcher />
           </div>
           <motion.div
@@ -91,7 +100,9 @@ function BrandPanel() {
         <div className="absolute right-16 top-24 size-40 rounded-full bg-[#F2A900] opacity-20 blur-3xl" />
       </div>
       <div className="relative flex h-full flex-col">
-        <Logo inverted />
+        <Link href="/" aria-label={t("auth.backHome")} className="w-fit rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-white/60">
+          <Logo inverted />
+        </Link>
         <h2 className="mt-6 text-3xl leading-tight font-semibold text-white md:mt-16 md:text-4xl">{t("tagline")}</h2>
         <div className="glass mt-8 hidden rounded-2xl p-5 md:block" style={{ background: "rgb(255 255 255 / 0.08)", borderColor: "rgb(255 255 255 / 0.16)" }}>
           <ul className="space-y-4 text-[0.95rem] text-[#DCE6F5]">
