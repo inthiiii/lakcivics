@@ -4,6 +4,7 @@ import { AlertOctagon, ArrowRight, Eye, GitCompareArrows, Info, MapPinned } from
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { LoadForecast } from "@/components/officer/load-forecast";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { parseUtc, type AuditRow, type Summary } from "@/lib/officer";
@@ -114,6 +115,8 @@ export default function OfficerDashboard() {
           </Link>
         </section>
       </div>
+
+      <LoadForecast />
 
       {activity.length > 0 && (
         <section>

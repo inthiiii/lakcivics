@@ -1,0 +1,376 @@
+[
+  {
+    "id": "passport",
+    "status": "live",
+    "icon": "plane",
+    "name": {
+      "en": "Passport",
+      "si": "ගමන් බලපත්‍රය",
+      "ta": "கடவுச்சீட்டு"
+    },
+    "summary": {
+      "en": "First passport or renewal",
+      "si": "පළමු ගමන් බලපත්‍රය හෝ අලුත් කිරීම",
+      "ta": "முதல் கடவுச்சீட்டு அல்லது புதுப்பித்தல்"
+    },
+    "department": "Department of Immigration and Emigration",
+    "department_url": "https://www.immigration.gov.lk",
+    "questions": [
+      {
+        "id": "age",
+        "type": "number",
+        "min": 0,
+        "max": 120,
+        "label": {
+          "en": "How old are you?",
+          "si": "ඔබේ වයස කීයද?",
+          "ta": "உங்கள் வயது என்ன?"
+        },
+        "hint": {
+          "en": "Applicants under 16 also need a parent's or guardian's consent.",
+          "si": "වයස 16ට අඩු අයදුම්කරුවන්ට දෙමාපිය හෝ භාරකරු කැමැත්තද අවශ්‍යයි.",
+          "ta": "16 வயதுக்குட்பட்டவர்களுக்கு பெற்றோர் அல்லது பாதுகாவலர் ஒப்புதலும் தேவை."
+        }
+      },
+      {
+        "id": "application_type",
+        "type": "choice",
+        "label": {
+          "en": "What are you applying for?",
+          "si": "ඔබ අයදුම් කරන්නේ කුමක් සඳහාද?",
+          "ta": "நீங்கள் எதற்கு விண்ணப்பிக்கிறீர்கள்?"
+        },
+        "options": [
+          {
+            "value": "first_time",
+            "label": {
+              "en": "My first passport",
+              "si": "මගේ පළමු ගමන් බලපත්‍රය",
+              "ta": "எனது முதல் கடவுச்சீட்டு"
+            }
+          },
+          {
+            "value": "renewal",
+            "label": {
+              "en": "Renewing my passport",
+              "si": "ගමන් බලපත්‍රය අලුත් කිරීම",
+              "ta": "கடவுச்சீட்டைப் புதுப்பித்தல்"
+            }
+          }
+        ]
+      },
+      {
+        "id": "name_changed",
+        "type": "bool",
+        "label": {
+          "en": "Has your name changed since your birth certificate was issued?",
+          "si": "උප්පැන්න සහතිකය නිකුත් කළ පසු ඔබේ නම වෙනස් වී තිබේද?",
+          "ta": "பிறப்புச் சான்றிதழ் வழங்கப்பட்ட பிறகு உங்கள் பெயர் மாறியுள்ளதா?"
+        },
+        "hint": {
+          "en": "For example, after marriage.",
+          "si": "උදාහරණයක් ලෙස, විවාහයෙන් පසු.",
+          "ta": "உதாரணமாக, திருமணத்திற்குப் பிறகு."
+        }
+      },
+      {
+        "id": "fee_ready",
+        "type": "bool",
+        "label": {
+          "en": "Do you have the application fee ready?",
+          "si": "අයදුම් ගාස්තුව සූදානම්ද?",
+          "ta": "விண்ணப்பக் கட்டணம் தயாராக உள்ளதா?"
+        }
+      },
+      {
+        "id": "appointment_booked",
+        "type": "bool",
+        "label": {
+          "en": "Have you booked an appointment online?",
+          "si": "ඔබ මාර්ගගතව හමුවීමක් වෙන් කර තිබේද?",
+          "ta": "இணையத்தில் சந்திப்பை முன்பதிவு செய்துள்ளீர்களா?"
+        }
+      }
+    ]
+  },
+  {
+    "id": "nic",
+    "status": "draft",
+    "icon": "id-card",
+    "name": {
+      "en": "National Identity Card",
+      "si": "ජාතික හැඳුනුම්පත",
+      "ta": "தேசிய அடையாள அட்டை"
+    },
+    "summary": {
+      "en": "First NIC or a replacement",
+      "si": "පළමු හැඳුනුම්පත හෝ ආදේශකයක්",
+      "ta": "முதல் அடையாள அட்டை அல்லது மாற்று அட்டை"
+    },
+    "department": "Department for Registration of Persons",
+    "department_url": "https://www.drp.gov.lk",
+    "questions": [
+      {
+        "id": "age",
+        "type": "number",
+        "min": 0,
+        "max": 120,
+        "label": {
+          "en": "How old are you?",
+          "si": "ඔබේ වයස කීයද?",
+          "ta": "உங்கள் வயது என்ன?"
+        },
+        "hint": {
+          "en": "You can apply for your first NIC from age 15.",
+          "si": "ඔබට වයස 15 සිට පළමු හැඳුනුම්පත සඳහා අයදුම් කළ හැක.",
+          "ta": "15 வயதிலிருந்து முதல் அடையாள அட்டைக்கு விண்ணப்பிக்கலாம்."
+        }
+      },
+      {
+        "id": "application_type",
+        "type": "choice",
+        "label": {
+          "en": "What do you need?",
+          "si": "ඔබට අවශ්‍ය කුමක්ද?",
+          "ta": "உங்களுக்கு என்ன தேவை?"
+        },
+        "options": [
+          {
+            "value": "first_time",
+            "label": {
+              "en": "My first NIC",
+              "si": "මගේ පළමු හැඳුනුම්පත",
+              "ta": "எனது முதல் அடையாள அட்டை"
+            }
+          },
+          {
+            "value": "replacement",
+            "label": {
+              "en": "A replacement for a lost NIC",
+              "si": "නැතිවූ හැඳුනුම්පතක් වෙනුවට",
+              "ta": "தொலைந்த அட்டைக்கு மாற்று"
+            }
+          }
+        ]
+      },
+      {
+        "id": "photos_ready",
+        "type": "bool",
+        "label": {
+          "en": "Do you have photos from an approved studio?",
+          "si": "අනුමත ස්ටූඩියෝවකින් ඡායාරූප තිබේද?",
+          "ta": "அங்கீகரிக்கப்பட்ட ஸ்டுடியோவின் புகைப்படங்கள் உள்ளதா?"
+        }
+      },
+      {
+        "id": "fee_ready",
+        "type": "bool",
+        "label": {
+          "en": "Do you have the application fee ready?",
+          "si": "අයදුම් ගාස්තුව සූදානම්ද?",
+          "ta": "விண்ணப்பக் கட்டணம் தயாராக உள்ளதா?"
+        }
+      }
+    ]
+  },
+  {
+    "id": "driving_licence",
+    "status": "draft",
+    "icon": "car",
+    "name": {
+      "en": "Driving licence",
+      "si": "රියදුරු බලපත්‍රය",
+      "ta": "ஓட்டுநர் உரிமம்"
+    },
+    "summary": {
+      "en": "New licence or renewal",
+      "si": "නව බලපත්‍රය හෝ අලුත් කිරීම",
+      "ta": "புதிய உரிமம் அல்லது புதுப்பித்தல்"
+    },
+    "department": "Department of Motor Traffic",
+    "department_url": "https://dmt.gov.lk",
+    "questions": [
+      {
+        "id": "age",
+        "type": "number",
+        "min": 0,
+        "max": 120,
+        "label": {
+          "en": "How old are you?",
+          "si": "ඔබේ වයස කීයද?",
+          "ta": "உங்கள் வயது என்ன?"
+        },
+        "hint": {
+          "en": "You must be 18 or older for a light vehicle licence.",
+          "si": "සැහැල්ලු වාහන බලපත්‍රයකට වයස 18 හෝ වැඩි විය යුතුය.",
+          "ta": "இலகு வாகன உரிமத்திற்கு 18 வயது அல்லது அதற்கு மேல் இருக்க வேண்டும்."
+        }
+      },
+      {
+        "id": "application_type",
+        "type": "choice",
+        "label": {
+          "en": "What are you applying for?",
+          "si": "ඔබ අයදුම් කරන්නේ කුමක් සඳහාද?",
+          "ta": "நீங்கள் எதற்கு விண்ணப்பிக்கிறீர்கள்?"
+        },
+        "options": [
+          {
+            "value": "first_time",
+            "label": {
+              "en": "My first licence",
+              "si": "මගේ පළමු බලපත්‍රය",
+              "ta": "எனது முதல் உரிமம்"
+            }
+          },
+          {
+            "value": "renewal",
+            "label": {
+              "en": "Renewing my licence",
+              "si": "බලපත්‍රය අලුත් කිරීම",
+              "ta": "உரிமத்தைப் புதுப்பித்தல்"
+            }
+          }
+        ]
+      },
+      {
+        "id": "exam_booked",
+        "type": "bool",
+        "label": {
+          "en": "Have you booked your written exam?",
+          "si": "ලිඛිත විභාගය වෙන් කර තිබේද?",
+          "ta": "எழுத்துத் தேர்வை முன்பதிவு செய்துள்ளீர்களா?"
+        },
+        "hint": {
+          "en": "Only needed for a first licence.",
+          "si": "පළමු බලපත්‍රයට පමණක් අවශ්‍යයි.",
+          "ta": "முதல் உரிமத்திற்கு மட்டும் தேவை."
+        }
+      },
+      {
+        "id": "fee_ready",
+        "type": "bool",
+        "label": {
+          "en": "Do you have the application fee ready?",
+          "si": "අයදුම් ගාස්තුව සූදානම්ද?",
+          "ta": "விண்ணப்பக் கட்டணம் தயாராக உள்ளதா?"
+        }
+      }
+    ]
+  },
+  {
+    "id": "certificate_copy",
+    "status": "draft",
+    "icon": "scroll",
+    "name": {
+      "en": "Birth or marriage certificate copy",
+      "si": "උප්පැන්න හෝ විවාහ සහතික පිටපත",
+      "ta": "பிறப்பு அல்லது திருமணச் சான்றிதழ் நகல்"
+    },
+    "summary": {
+      "en": "A certified copy from the registrar",
+      "si": "රෙජිස්ට්‍රාර්ගෙන් සහතික කළ පිටපතක්",
+      "ta": "பதிவாளரிடமிருந்து சான்றளிக்கப்பட்ட நகல்"
+    },
+    "department": "Registrar General's Department",
+    "department_url": "https://www.rgd.gov.lk",
+    "questions": [
+      {
+        "id": "certificate_kind",
+        "type": "choice",
+        "label": {
+          "en": "Which certificate do you need?",
+          "si": "ඔබට අවශ්‍ය කුමන සහතිකයද?",
+          "ta": "உங்களுக்கு எந்தச் சான்றிதழ் தேவை?"
+        },
+        "options": [
+          {
+            "value": "birth",
+            "label": {
+              "en": "Birth certificate",
+              "si": "උප්පැන්න සහතිකය",
+              "ta": "பிறப்புச் சான்றிதழ்"
+            }
+          },
+          {
+            "value": "marriage",
+            "label": {
+              "en": "Marriage certificate",
+              "si": "විවාහ සහතිකය",
+              "ta": "திருமணச் சான்றிதழ்"
+            }
+          }
+        ]
+      },
+      {
+        "id": "own_certificate",
+        "type": "bool",
+        "label": {
+          "en": "Is the certificate your own?",
+          "si": "සහතිකය ඔබගේම ද?",
+          "ta": "சான்றிதழ் உங்களுடையதா?"
+        },
+        "hint": {
+          "en": "Choose No if it is for a parent, child or spouse.",
+          "si": "දෙමාපියෙකු, දරුවෙකු හෝ කලත්‍රයා සඳහා නම් නැත තෝරන්න.",
+          "ta": "பெற்றோர், குழந்தை அல்லது வாழ்க்கைத் துணைக்காக என்றால் இல்லை என்பதைத் தேர்வு செய்யவும்."
+        }
+      },
+      {
+        "id": "registration_details_ready",
+        "type": "bool",
+        "label": {
+          "en": "Do you know the registration number and division?",
+          "si": "ලියාපදිංචි අංකය සහ කොට්ඨාසය දන්නවාද?",
+          "ta": "பதிவு எண் மற்றும் பிரிவு தெரியுமா?"
+        }
+      },
+      {
+        "id": "fee_ready",
+        "type": "bool",
+        "label": {
+          "en": "Do you have the application fee ready?",
+          "si": "අයදුම් ගාස්තුව සූදානම්ද?",
+          "ta": "விண்ணப்பக் கட்டணம் தயாராக உள்ளதா?"
+        }
+      }
+    ]
+  },
+  {
+    "id": "police_clearance",
+    "status": "draft",
+    "icon": "shield",
+    "name": {
+      "en": "Police clearance certificate",
+      "si": "පොලිස් නිෂ්කාශන සහතිකය",
+      "ta": "காவல்துறை அனுமதிச் சான்றிதழ்"
+    },
+    "summary": {
+      "en": "For work or study abroad",
+      "si": "විදේශ රැකියා හෝ අධ්‍යාපනය සඳහා",
+      "ta": "வெளிநாட்டு வேலை அல்லது படிப்புக்கு"
+    },
+    "department": "Sri Lanka Police",
+    "department_url": "https://www.police.lk",
+    "questions": [
+      {
+        "id": "application_submitted",
+        "type": "bool",
+        "label": {
+          "en": "Have you submitted the online application?",
+          "si": "මාර්ගගත අයදුම්පත ඉදිරිපත් කර තිබේද?",
+          "ta": "இணைய விண்ணப்பத்தைச் சமர்ப்பித்துள்ளீர்களா?"
+        }
+      },
+      {
+        "id": "fee_ready",
+        "type": "bool",
+        "label": {
+          "en": "Have you paid the fee?",
+          "si": "ගාස්තුව ගෙවා තිබේද?",
+          "ta": "கட்டணத்தைச் செலுத்தியுள்ளீர்களா?"
+        }
+      }
+    ]
+  }
+]

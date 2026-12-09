@@ -54,5 +54,45 @@
     "publisher": "Department for Registration of Persons, Sri Lanka",
     "published_date": "2024-06-01",
     "retrieved_date": "2026-12-08"
+  },
+  {
+    "id": "SRC-DMT-01",
+    "title": "DRAFT – to be replaced with official source",
+    "url": "https://dmt.gov.lk",
+    "publisher": "Department of Motor Traffic, Sri Lanka",
+    "published_date": "2025-01-01",
+    "retrieved_date": "2026-12-09"
+  },
+  {
+    "id": "SRC-RGD-01",
+    "title": "DRAFT – to be replaced with official source",
+    "url": "https://www.rgd.gov.lk",
+    "publisher": "Registrar General's Department, Sri Lanka",
+    "published_date": "2025-01-01",
+    "retrieved_date": "2026-12-09"
+  },
+  {
+    "id": "SRC-POL-01",
+    "title": "DRAFT – to be replaced with official source",
+    "url": "https://www.police.lk",
+    "publisher": "Sri Lanka Police",
+    "published_date": "2025-01-01",
+    "retrieved_date": "2026-12-09"
+  },
+  {
+    "id": "SRC-DRP-02",
+    "title": "DRAFT – to be replaced with official source",
+    "url": "https://www.drp.gov.lk",
+    "publisher": "Department for Registration of Persons, Sri Lanka",
+    "published_date": "2025-01-01",
+    "retrieved_date": "2026-12-09"
+  },
+  {
+    "id": "SRC-DMT-02",
+    "title": "SYNTHETIC demo circular: DMT medical certificates (replace with official source)",
+    "url": "https://dmt.gov.lk",
+    "publisher": "Department of Motor Traffic, Sri Lanka",
+    "published_date": "2026-11-15",
+    "retrieved_date": "2026-12-09"
   }
 ]

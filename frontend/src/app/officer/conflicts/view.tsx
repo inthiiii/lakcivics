@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ConflictStatusChip } from "@/components/officer/conflict-status";
+import { SourceWatcher } from "@/components/officer/source-watcher";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -60,6 +61,8 @@ export default function PolicyMirrorPage() {
           {scanning ? t("pm.scanning") : t("pm.scan")}
         </Button>
       </div>
+
+      <SourceWatcher onNewConflicts={load} />
 
       {items === null ? (
         <div className="h-40 animate-pulse rounded-2xl bg-muted" />

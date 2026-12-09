@@ -1,16 +1,20 @@
 "use client";
 
-import { ArrowRight, FileCheck2, ShieldCheck } from "lucide-react";
+import { ArrowRight, Camera, FileCheck2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
 import { CheckList } from "@/components/preflight/check-list";
+import { ExpiryReminders } from "@/components/preflight/expiry-reminders";
+import { ServiceIcon } from "@/components/preflight/service-icon";
 import { buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
+import { pick, useServices } from "@/lib/services";
 import { cn } from "@/lib/utils";
 
 export default function CitizenHome() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { profile } = useAuth();
+  const { services } = useServices();
   const firstName = profile?.display_name?.split(" ")[0];
 
   return (
@@ -41,6 +45,44 @@ export default function CitizenHome() {
           </Link>
         </div>
       </section>
+
+      <section aria-labelledby="svc-title">
+        <h2 id="svc-title" className="text-xl font-semibold">
+          {t("home.services")}
+        </h2>
+        <p className="mt-0.5 text-sm text-muted-foreground">{t("home.servicesSub")}</p>
+        <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-5">
+          {(services ?? []).map((s) => (
+            <li key={s.id}>
+              <Link
+                href={`/app/preflight/new?service=${s.id}`}
+                className="flex h-full flex-col gap-2 rounded-2xl border bg-card p-4 transition-colors hover:border-brand/40 hover:bg-brand-container/30 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                <ServiceIcon name={s.icon} className="size-5 text-brand" />
+                <span className="text-sm font-medium text-ink">{pick(s.name, lang)}</span>
+                {s.status === "draft" && <span className="text-xs text-review-on">{t("svc.draft")}</span>}
+              </Link>
+            </li>
+          ))}
+          {!services && [0, 1, 2, 3, 4].map((i) => <li key={i} className="h-24 animate-pulse rounded-2xl bg-muted" />)}
+        </ul>
+      </section>
+
+      <Link
+        href="/app/photo"
+        className="flex items-center gap-4 rounded-2xl border bg-card p-4 transition-colors hover:border-brand/40 hover:bg-brand-container/30 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-container text-brand">
+          <Camera className="size-5" aria-hidden />
+        </span>
+        <span className="flex-1">
+          <span className="block font-medium text-ink">{t("ph.homeCta")}</span>
+          <span className="block text-sm text-muted-foreground">{t("ph.sub")}</span>
+        </span>
+        <ArrowRight className="size-5 text-muted-foreground" aria-hidden />
+      </Link>
+
+      <ExpiryReminders />
 
       <section>
         <h2 className="text-xl font-semibold">{t("home.recent")}</h2>

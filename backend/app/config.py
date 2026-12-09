@@ -14,6 +14,11 @@ class Settings(BaseSettings):
     gemini_model_pro: str = "gemini-3.5-flash"
     gemini_model_fallback: str = "gemini-3.6-flash"
     gemini_model_embed: str = "gemini-embedding-001"
+    # Last resorts when the Gemini quota is spent: Gemma through the same API key (its own quota),
+    # then a local Gemma in Ollama if OLLAMA_MODEL is set (e.g. "gemma3:12b"). Empty = skip.
+    gemma_model: str = "gemma-4-26b-a4b-it"
+    ollama_model: str = ""
+    ollama_url: str = "http://localhost:11434"
 
     frontend_origin: str = "http://localhost:3000"
     database_url: str = "sqlite:///./lakcivics.db"
@@ -25,6 +30,8 @@ class Settings(BaseSettings):
     officer_invite_code: str = ""
     # Seed synthetic friction events into an empty database so the officer dashboard has data.
     demo_seed: bool = True
+    # Minutes between automatic source-watcher runs; 0 = only when an officer clicks "Check sources".
+    watch_interval_minutes: int = 0
 
 
 @lru_cache

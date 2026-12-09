@@ -1,17 +1,20 @@
 "use client";
 
-import { ArrowLeft, ChevronDown, Cpu, Globe, MapPin, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Cpu, Globe, History, MapPin, Printer, RotateCcw, Trash2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { ReadAloud } from "@/components/preflight/read-aloud";
 import { modelLabel } from "@/components/preflight/run-progress";
+import { ServiceIcon } from "@/components/preflight/service-icon";
 import { OUTCOME_STYLE, ReadinessRing, StatusChip } from "@/components/preflight/status";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import type { CheckDetail, Outcome } from "@/lib/checks";
 import { useI18n } from "@/lib/i18n";
+import { pick, useServices } from "@/lib/services";
 import { cn } from "@/lib/utils";
 
 const JourneyMap = dynamic(() => import("@/components/map/journey-map").then((m) => m.JourneyMap), {
@@ -19,11 +22,15 @@ const JourneyMap = dynamic(() => import("@/components/map/journey-map").then((m)
   loading: () => <div className="h-full animate-pulse rounded-2xl bg-muted" />,
 });
 
+/** Rules about studio photos: link to the photo pre-check. */
+const PHOTO_RULES = new Set(["PP-DOC-04", "NIC-PHOTO-01"]);
+
 const ORDER: Record<Outcome, number> = { blocker: 0, review: 1, unknown: 2, ready: 3 };
 
 export default function ReportPage() {
   const { id } = useParams<{ id: string }>();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const { services } = useServices();
   const router = useRouter();
   const [check, setCheck] = useState<CheckDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -65,22 +72,70 @@ export default function ReportPage() {
   const counts = { blocker: check.blockers, review: check.reviews };
   const stopByOrder = new Map(stops.map((s) => [s.order, s]));
   const hasPins = stops.some((s) => s.lat !== null);
+  const service = services?.find((s) => s.id === check.service);
+  const serviceName = service ? pick(service.name, lang) : t("pf.title");
+  const serviceById = new Map((services ?? []).map((s) => [s.id, s]));
+  const officeName = (step: (typeof report.journey)[number]) =>
+    step.office_type === "online" ? t("rp.online") : (stopByOrder.get(step.order)?.name ?? t(`office.${step.office_type}`));
+  const spoken = [
+    `${serviceName}. ${report.summary}`,
+    ...checks.filter((c) => c.result !== "ready").map((c) => `${ruleById.get(c.rule_id)?.title ?? ""}. ${c.reason}`),
+    ...report.journey.map((s) => `${s.order}. ${s.action}. ${officeName(s)}.`),
+  ].join(" \n");
 
   return (
     <div className="space-y-8">
-      <Link href="/app/checks" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden />
-        {t("cl.title")}
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <Link href="/app/checks" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-ink">
+          <ArrowLeft className="size-4" aria-hidden />
+          {t("cl.title")}
+        </Link>
+        <div className="flex flex-wrap gap-2">
+          <ReadAloud text={spoken} lang={check.language} />
+          <Button variant="outline" onClick={() => window.print()}>
+            <Printer aria-hidden />
+            {t("rp.print")}
+          </Button>
+        </div>
+      </div>
+
+      {check.changed_rules.length > 0 && (
+        <section role="status" className="rounded-2xl border border-ai/40 bg-review-container/50 p-5 print:hidden">
+          <p className="flex items-center gap-2 font-semibold text-review-on">
+            <History className="size-5" aria-hidden />
+            {t("rp.changedTitle")}
+          </p>
+          <p className="mt-1 text-sm text-review-on">{t("rp.changedBody")}</p>
+          <ul className="mt-2 space-y-0.5 text-sm text-ink">
+            {check.changed_rules.map((r) => (
+              <li key={r.id}>
+                {r.title} <span className="text-muted-foreground">({r.id} v{r.was} → v{r.now})</span>
+              </li>
+            ))}
+          </ul>
+          <Link href={`/app/preflight/new?service=${check.service}`} className={cn(buttonVariants({ size: "sm" }), "mt-3")}>
+            <RotateCcw aria-hidden />
+            {t("rp.again")}
+          </Link>
+        </section>
+      )}
+
+      <PrintChecklist
+        title={`${serviceName} · ${t("rp.printTitle")}`}
+        district={check.district}
+        items={checks.map((c) => ({ id: c.rule_id, title: ruleById.get(c.rule_id)?.title ?? c.rule_id, outcome: c.result, action: ruleById.get(c.rule_id)?.action ?? "" }))}
+        stops={report.journey.map((s) => ({ order: s.order, action: s.action, where: officeName(s) }))}
+      />
 
       {/* Summary */}
-      <section className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white md:p-8">
+      <section className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white md:p-8 print:hidden">
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-[#1A66D9] opacity-40 blur-3xl" />
         <div className="relative flex flex-col gap-6 md:flex-row md:items-center">
           <ReadinessRing value={report.readiness} onDark />
           <div className="min-w-0 flex-1">
-            <p className="text-sm text-[#B9C8DE]">
-              {t("rp.title")} · {check.district}
+            <p className="flex items-center gap-1.5 text-sm text-[#B9C8DE]">
+              <ServiceIcon name={service?.icon ?? "file"} className="size-4" />
+              {serviceName} · {check.district}
             </p>
             <p className="mt-2 text-lg leading-relaxed text-white md:text-xl">{report.summary}</p>
           </div>
@@ -92,7 +147,7 @@ export default function ReportPage() {
         </dl>
       </section>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] print:hidden">
         {/* Checks */}
         <section>
           <h2 className="text-xl font-semibold">{t("rp.checks")}</h2>
@@ -130,6 +185,21 @@ export default function ReportPage() {
                           </p>
                           <blockquote className="mt-1 text-ink">{rule.excerpt.replace(/^DRAFT:\s*/, "")}</blockquote>
                           {rule.status === "draft" && <p className="mt-2 text-xs text-review-on">{t("rp.draft")}</p>}
+                          {PHOTO_RULES.has(rule.id) && (
+                            <Link href="/app/photo" className="mt-2 mr-4 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
+                              {t("ph.homeCta")}
+                              <ArrowRight className="size-3.5" aria-hidden />
+                            </Link>
+                          )}
+                          {rule.related_service && serviceById.get(rule.related_service) && (
+                            <Link
+                              href={`/app/preflight/new?service=${rule.related_service}`}
+                              className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline"
+                            >
+                              {t("svc.related")}: {pick(serviceById.get(rule.related_service)!.name, lang)}
+                              <ArrowRight className="size-3.5" aria-hidden />
+                            </Link>
+                          )}
                         </div>
                       )}
                     </div>
@@ -203,7 +273,7 @@ export default function ReportPage() {
       </div>
 
       {/* Trace */}
-      <details className="group rounded-2xl border bg-card">
+      <details className="group rounded-2xl border bg-card print:hidden">
         <summary className="flex cursor-pointer list-none items-center gap-3 p-5 [&::-webkit-details-marker]:hidden">
           <Cpu className="size-5 text-ai" aria-hidden />
           <span className="flex-1">
@@ -242,8 +312,8 @@ export default function ReportPage() {
 
       <p className="text-sm text-muted-foreground">{report.disclaimer}</p>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-6">
-        <Link href="/app/preflight/new" className={buttonVariants({ size: "xl" })}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-6 print:hidden">
+        <Link href={`/app/preflight/new?service=${check.service}`} className={buttonVariants({ size: "xl" })}>
           <RotateCcw aria-hidden />
           {t("rp.again")}
         </Link>
@@ -282,5 +352,54 @@ function Stat({ label, value, tone }: { label: string; value: number; tone: "dan
         {value}
       </dd>
     </div>
+  );
+}
+
+/** Only shown when printing: a plain tick-list to take to the office. */
+function PrintChecklist({
+  title,
+  district,
+  items,
+  stops,
+}: {
+  title: string;
+  district: string;
+  items: { id: string; title: string; outcome: Outcome; action: string }[];
+  stops: { order: number; action: string; where: string }[];
+}) {
+  const { t } = useI18n();
+  return (
+    <section className="hidden text-black print:block">
+      <h1 className="text-2xl font-semibold">{title}</h1>
+      <p className="mt-1 text-sm">
+        {district} · {new Date().toLocaleDateString()}
+      </p>
+      <p className="mt-4 text-sm">{t("rp.printBring")}</p>
+      <ul className="mt-2 space-y-2">
+        {items.map((i) => (
+          <li key={i.id} className="flex items-start gap-3 break-inside-avoid">
+            <span aria-hidden className="mt-0.5 inline-block size-4 shrink-0 border border-black" />
+            <span>
+              <span className="font-medium">{i.title}</span>
+              {i.outcome !== "ready" && <span className="ml-2 text-sm font-semibold">[{t(`status.${i.outcome}`)}]</span>}
+              {i.action && <span className="block text-sm">{i.action}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {stops.length > 0 && (
+        <>
+          <h2 className="mt-6 text-lg font-semibold">{t("rp.printStops")}</h2>
+          <ol className="mt-2 list-decimal space-y-1 pl-6">
+            {stops.map((s) => (
+              <li key={s.order}>
+                {s.action} — {s.where}
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+      <p className="mt-6 text-xs">LakCivics · Prototype · not an official government service</p>
+    </section>
   );
 }

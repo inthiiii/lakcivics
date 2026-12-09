@@ -5,21 +5,34 @@ from pydantic import BaseModel, Field
 from sqlmodel import Field as SQLField
 from sqlmodel import SQLModel
 
-RequirementType = Literal["document", "field_match", "validity", "fee", "appointment"]
+# eligibility: the rule's condition itself is the problem (e.g. too young), so a matching rule is a blocker.
+# answer: a yes/no the citizen gives (like fee or appointment), named in fields[0].
+RequirementType = Literal["document", "field_match", "validity", "fee", "appointment", "answer", "eligibility"]
 RuleStatus = Literal["draft", "verified"]
 DocType = Literal[
     "birth_certificate",
     "nic",
     "passport_application",
     "old_passport",
+    "nic_application",
+    "driving_licence_application",
+    "old_driving_licence",
+    "medical_certificate",
+    "certificate_request",
+    "gn_certificate",
     "other",
 ]
+# Documents read as doc_type "other" and told apart by their document_subtype field.
+DOC_SUBTYPES = {"parent_consent", "marriage_certificate", "proof_of_relationship", "police_report"}
 CheckOutcome = Literal["ready", "blocker", "review", "unknown"]
 OfficeType = Literal[
     "grama_niladhari",
     "divisional_secretariat",
     "registrar",
     "passport_office",
+    "dmt_office",
+    "medical_centre",
+    "police_station",
     "online",
 ]
 LanguageCode = Literal["en", "si", "ta"]
@@ -40,6 +53,8 @@ class Rule(BaseModel):
     prerequisites: list[str] = Field(default_factory=list)
     office_type: OfficeType = "passport_office"
     action: str = ""
+    # Another service the citizen may need first (e.g. an NIC before a driving licence).
+    related_service: str | None = None
 
 
 class Source(BaseModel):

@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 import json
 import logging
@@ -18,10 +19,12 @@ from app.uploads import read_uploads, temp_files
 from app.users import router as users_router
 from schemas.models import LanguageCode, PreflightReport, TraceStep
 from tools.offices import DISTRICT_CENTRES, PASSPORT_OFFICES
+from tools.retrieval import load_rules
+from tools.services import load_services
 
 logger = logging.getLogger(__name__)
 
-ALLOWED_SERVICES = {"passport"}
+ALLOWED_SERVICES = set(load_services())
 ALLOWED_LANGUAGES: set[str] = {"en", "si", "ta"}
 
 settings = get_settings()
@@ -32,13 +35,28 @@ async def lifespan(_: FastAPI):
     from tools.demo_seed import seed_friction
     from tools.rule_store import seed_rules
 
+    from tools.demo_seed import seed_service_friction
+    from tools.source_watcher import run_watch
+
     engine = get_engine()
     seed_rules(engine)
     if settings.demo_seed:
-        seeded = seed_friction(engine)
+        seeded = seed_friction(engine) + seed_service_friction(engine)
         if seeded:
             logger.info("Seeded %d synthetic friction events for the demo", seeded)
+
+    async def watch_loop() -> None:
+        while True:
+            await asyncio.sleep(settings.watch_interval_minutes * 60)
+            try:
+                await run_watch(engine)
+            except Exception:
+                logger.exception("Source watcher run failed")
+
+    task = asyncio.create_task(watch_loop()) if settings.watch_interval_minutes > 0 else None
     yield
+    if task:
+        task.cancel()
 
 
 app = FastAPI(title="LakCivics API", version="0.1.0", lifespan=lifespan)
@@ -64,6 +82,15 @@ async def add_security_headers(request: Request, call_next):
     response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     return response
+
+
+@app.get("/services")
+def services() -> list[dict]:
+    """Every service the engine knows, with its questions and how many published rules it has."""
+    counts: dict[str, int] = {}
+    for rule in load_rules():
+        counts[rule.service] = counts.get(rule.service, 0) + 1
+    return [s.model_dump() | {"rule_count": counts.get(s.id, 0)} for s in load_services().values()]
 
 
 @app.get("/offices")

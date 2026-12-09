@@ -1,0 +1,138 @@
+[
+  {
+    "id": "NIC-ELIG-01",
+    "service": "nic",
+    "title": "Minimum age for a first NIC",
+    "condition": "age < 15",
+    "requirement_type": "eligibility",
+    "required_docs": [],
+    "fields": [],
+    "source_id": "SRC-DRP-02",
+    "excerpt": "DRAFT: Sri Lankan citizens may apply for a National Identity Card from the age of 15.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "divisional_secretariat",
+    "action": "Wait until you turn 15, then apply through your Grama Niladhari."
+  },
+  {
+    "id": "NIC-DOC-01",
+    "service": "nic",
+    "title": "Birth Certificate",
+    "condition": "always",
+    "requirement_type": "document",
+    "required_docs": [
+      "birth_certificate"
+    ],
+    "fields": [
+      "full_name",
+      "date_of_birth"
+    ],
+    "source_id": "SRC-DRP-02",
+    "excerpt": "DRAFT: A first NIC application must be supported by the applicant's Birth Certificate.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "registrar",
+    "action": "Get a certified copy of your Birth Certificate from the Divisional Secretariat.",
+    "related_service": "certificate_copy"
+  },
+  {
+    "id": "NIC-DOC-02",
+    "service": "nic",
+    "title": "NIC application certified by the Grama Niladhari",
+    "condition": "always",
+    "requirement_type": "document",
+    "required_docs": [
+      "nic_application"
+    ],
+    "fields": [
+      "full_name",
+      "gn_certification"
+    ],
+    "source_id": "SRC-DRP-02",
+    "excerpt": "DRAFT: The NIC application form must be certified by the Grama Niladhari of the applicant's division.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [
+      "NIC-DOC-01"
+    ],
+    "office_type": "grama_niladhari",
+    "action": "Take the filled NIC application to your Grama Niladhari to be certified."
+  },
+  {
+    "id": "NIC-DOC-03",
+    "service": "nic",
+    "title": "Police report for a lost NIC",
+    "condition": "application_type == 'replacement'",
+    "requirement_type": "document",
+    "required_docs": [
+      "police_report"
+    ],
+    "fields": [],
+    "source_id": "SRC-DRP-02",
+    "excerpt": "DRAFT: A replacement for a lost NIC needs a police report of the loss.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "police_station",
+    "action": "Report the lost NIC at your police station and get a copy of the report."
+  },
+  {
+    "id": "NIC-PHOTO-01",
+    "service": "nic",
+    "title": "Photos from an approved studio",
+    "condition": "always",
+    "requirement_type": "answer",
+    "required_docs": [],
+    "fields": [
+      "photos_ready"
+    ],
+    "source_id": "SRC-DRP-02",
+    "excerpt": "DRAFT: Photographs must be taken at a studio approved by the Department for Registration of Persons.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "divisional_secretariat",
+    "action": "Have your photos taken at an approved studio and keep the receipt."
+  },
+  {
+    "id": "NIC-MATCH-01",
+    "service": "nic",
+    "title": "Name matches across documents",
+    "condition": "always",
+    "requirement_type": "field_match",
+    "required_docs": [
+      "birth_certificate",
+      "nic_application"
+    ],
+    "fields": [
+      "full_name"
+    ],
+    "source_id": "SRC-DRP-02",
+    "excerpt": "DRAFT: The name on the application must match the Birth Certificate.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "grama_niladhari",
+    "action": "Make sure the application uses your name exactly as on your Birth Certificate."
+  },
+  {
+    "id": "NIC-FEE-01",
+    "service": "nic",
+    "title": "NIC application fee",
+    "condition": "always",
+    "requirement_type": "fee",
+    "required_docs": [],
+    "fields": [
+      "fee_ready"
+    ],
+    "source_id": "SRC-DRP-02",
+    "excerpt": "DRAFT: The applicable fee is paid when the application is submitted.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "divisional_secretariat",
+    "action": "Have the NIC fee ready when you submit the application."
+  }
+]

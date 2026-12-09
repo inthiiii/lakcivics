@@ -165,3 +165,26 @@ def test_friction_seed_runs_once(engine):
     assert seed_friction(engine) == 0
     with Session(engine) as s:
         assert len(s.exec(select(FrictionEvent)).all()) > 0
+
+
+def test_public_notice_only_after_approval(client, monkeypatch):
+    from agents import notice_agent
+    from agents.notice_agent import NoticeText, PublicNotice
+
+    seen = {}
+
+    async def fake_notice(service, before, after, passage, source_title):
+        seen.update(service=service, before=before.version, after=after.version)
+        text = NoticeText(title="Consent letter no longer needed", body="Parents now sign at the counter.")
+        return PublicNotice(en=text, si=text, ta=text), GeminiUsage(model="gemini-test", latency_ms=5)
+
+    monkeypatch.setattr(notice_agent, "draft_notice", fake_notice)
+    client.post("/officer/conflicts/scan", headers=h("o1"))
+    consent = next(c for c in client.get("/officer/conflicts", headers=h("o1")).json() if c["rule_id"] == "PP-DOC-05")
+    assert client.post(f"/officer/conflicts/{consent['id']}/notice", headers=h("o1")).status_code == 409
+    client.post(f"/officer/conflicts/{consent['id']}/review", headers=h("o1"), json={"decision": "approve", "note": "ok"})
+    notice = client.post(f"/officer/conflicts/{consent['id']}/notice", headers=h("o1")).json()
+    assert notice["en"]["title"].startswith("Consent") and notice["drafted_by"] == "Officer Nimal"
+    assert seen == {"service": "Passport", "before": 1, "after": 2}
+    assert client.get(f"/officer/conflicts/{consent['id']}", headers=h("o1")).json()["notice"]["si"]
+    assert client.post(f"/officer/conflicts/{consent['id']}/notice", headers=h("c1")).status_code == 403

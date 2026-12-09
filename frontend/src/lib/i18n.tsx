@@ -97,9 +97,9 @@ const strings = {
   officerPortal: { en: "Officer portal", si: "නිලධාරී ද්වාරය", ta: "அலுவலர் தளம்" },
   "home.hello": { en: "Hello", si: "ආයුබෝවන්", ta: "வணக்கம்" },
   "home.startTitle": {
-    en: "Check your passport application",
-    si: "ඔබේ ගමන් බලපත්‍ර අයදුම්පත පරීක්ෂා කරන්න",
-    ta: "உங்கள் கடவுச்சீட்டு விண்ணப்பத்தைச் சரிபார்க்கவும்",
+    en: "Check your application before you go",
+    si: "යාමට පෙර ඔබේ අයදුම්පත පරීක්ෂා කරන්න",
+    ta: "செல்வதற்கு முன் உங்கள் விண்ணப்பத்தைச் சரிபார்க்கவும்",
   },
   "home.startBody": {
     en: "Upload your documents and find out what's missing before you travel.",

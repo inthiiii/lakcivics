@@ -2,16 +2,19 @@ import { API_URL, ApiError, type Lang } from "@/lib/api";
 import { getFirebaseAuth } from "@/lib/firebase";
 
 export type Outcome = "ready" | "blocker" | "review" | "unknown";
-export type OfficeType = "grama_niladhari" | "divisional_secretariat" | "registrar" | "passport_office" | "online";
+export type OfficeType =
+  | "grama_niladhari"
+  | "divisional_secretariat"
+  | "registrar"
+  | "passport_office"
+  | "dmt_office"
+  | "medical_centre"
+  | "police_station"
+  | "online";
 export type Stage = "document_intelligence" | "policy_retrieval" | "checks_and_journey" | "report_writer";
 
-export type Answers = {
-  age: number;
-  application_type: "first_time" | "renewal";
-  name_changed: boolean;
-  fee_ready: boolean;
-  appointment_booked: boolean;
-};
+/** Answers to a service's questions, keyed by question id (see lib/services.ts). */
+export type Answers = Record<string, number | boolean | string>;
 
 export type CheckResult = { rule_id: string; result: Outcome; reason: string; evidence: string[] };
 export type JourneyStep = { order: number; action: string; office_type: OfficeType; rule_ids: string[] };
@@ -44,6 +47,7 @@ export type RuleInfo = {
   version: number;
   action: string;
   office_type: OfficeType;
+  related_service?: string | null;
 };
 export type Stop = {
   order: number;
@@ -65,14 +69,25 @@ export type CheckSummary = {
   trips_needed: number;
   created_at: string;
 };
+export type ChangedRule = { id: string; title: string; was: number; now: number };
+export type Expiry = { doc_type: string; expiry_date: string; check_id?: string };
 export type CheckDetail = CheckSummary & {
+  changed_rules: ChangedRule[];
+  expiries: Expiry[] | null;
   answers: Answers;
   report: Report;
   trace: Trace[];
   rules: RuleInfo[];
   stops: Stop[];
 };
-export type SampleCase = { id: string; label: string; district: string; answers: Answers; files: string[] };
+export type SampleCase = {
+  id: string;
+  label: string;
+  labels: Partial<Record<Lang, string>>;
+  district: string;
+  answers: Answers;
+  files: string[];
+};
 
 export type RunEvent =
   | { type: "start"; stages: Stage[] }
@@ -81,6 +96,7 @@ export type RunEvent =
   | { type: "error"; message: string };
 
 export type RunInput = {
+  service: string;
   answers: Answers;
   district: string;
   language: Lang;
@@ -91,6 +107,7 @@ export type RunInput = {
 /** Start a check and call onEvent for each Server-Sent Event until the stream ends. */
 export async function runCheck(input: RunInput, onEvent: (e: RunEvent) => void, signal?: AbortSignal) {
   const body = new FormData();
+  body.set("service", input.service);
   body.set("answers", JSON.stringify(input.answers));
   body.set("district", input.district);
   body.set("language", input.language);

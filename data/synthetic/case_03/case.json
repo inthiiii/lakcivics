@@ -1,6 +1,11 @@
 {
   "case_id": "case_03",
   "service": "passport",
+  "label": {
+    "en": "Child applicant, aged 12",
+    "si": "වයස 12 ළමා අයදුම්කරු",
+    "ta": "12 வயது குழந்தை விண்ணப்பதாரர்"
+  },
   "district": "Jaffna",
   "language": "ta",
   "answers": {
@@ -14,6 +19,8 @@
     "blocker": 1,
     "review": 0,
     "unknown": 0,
-    "blocker_rules": ["PP-DOC-05"]
+    "blocker_rules": [
+      "PP-DOC-05"
+    ]
   }
 }

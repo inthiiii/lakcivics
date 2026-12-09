@@ -9,11 +9,11 @@ import app.users as users_module
 from app import auth as auth_module
 from app.auth import AuthUser
 from app.main import app
-from schemas.models import CheckResult, JourneyStep, PreflightReport, Rule, TraceStep
+from schemas.models import CheckResult, ExtractedDocument, ExtractedField, JourneyStep, PreflightReport, Rule, TraceStep
 from schemas.users import UserProfile
 from tools.offices import locate_journey
 
-ANSWERS = json.dumps({"age": 28, "application_type": "first_time", "name_changed": False, "fee_ready": True})
+ANSWERS = json.dumps({"age": 28, "application_type": "first_time", "name_changed": False, "fee_ready": True, "appointment_booked": True})
 
 
 @pytest.fixture
@@ -60,6 +60,13 @@ def client(monkeypatch, tmp_path):
                     excerpt="DRAFT",
                 )
             ],
+            "documents": [
+                ExtractedDocument(
+                    doc_type="old_passport",
+                    language_detected="en",
+                    fields=[ExtractedField(name="expiry_date", value="2027-03-01", confidence=0.9)],
+                )
+            ],
         }
 
     monkeypatch.setattr(checks_module, "stream_preflight_inputs", fake_stream)
@@ -89,6 +96,10 @@ def test_run_streams_progress_and_saves_check(client):
 
     detail = client.get(f"/checks/{check_id}", headers=h("c1")).json()
     assert detail["rules"][0]["title"] == "Birth certificate"
+    assert detail["changed_rules"] == []
+    assert detail["expiries"] == [{"doc_type": "old_passport", "expiry_date": "2027-03-01"}]
+    assert client.get("/checks/expiries", headers=h("c1")).json()[0]["check_id"] == check_id
+    assert client.get("/checks/expiries", headers=h("c2")).json() == []
     assert detail["stops"][0]["office_type"] == "registrar" and detail["stops"][0]["lat"]
 
 
@@ -116,6 +127,20 @@ def test_samples_list_synthetic_cases(client):
     samples = client.get("/checks/samples", headers=h("c1")).json()
     assert {s["id"] for s in samples} == {"case_01", "case_02", "case_03"}
     assert all(s["files"] for s in samples)
+    assert samples[0]["labels"]["si"]
+
+
+def test_other_services_have_their_own_samples_and_questions(client):
+    nic = client.get("/checks/samples", params={"service": "nic"}, headers=h("c1")).json()
+    assert [s["id"] for s in nic] == ["case_04"]
+    nic_answers = json.dumps(nic[0]["answers"])
+    assert run(client, service="nic", sample_case="case_04", answers=nic_answers).status_code == 200
+    # A passport sample can't be run as an NIC check, and passport answers don't satisfy NIC questions.
+    assert run(client, service="nic", sample_case="case_01", answers=nic_answers).status_code == 400
+    assert run(client, service="nic", sample_case="case_04").status_code == 400
+    assert run(client, service="spaceship", sample_case="case_04", answers=nic_answers).status_code == 400
+    saved = client.get("/checks", headers=h("c1")).json()
+    assert saved[0]["service"] == "nic"
 
 
 def test_passport_step_goes_to_nearest_regional_office():
@@ -123,3 +148,20 @@ def test_passport_step_goes_to_nearest_regional_office():
     assert "Vavuniya" in stops[0].name
     online = locate_journey("Colombo", [JourneyStep(order=1, action="Book", office_type="online")])
     assert online[0].lat is None
+
+
+def test_photo_check_is_advisory_and_image_only(client, monkeypatch):
+    from agents.photo_agent import PhotoCheck, PhotoFinding
+    from app.gemini import GeminiUsage
+
+    async def fake_check(data, mime, language):
+        assert mime == "image/png"
+        return PhotoCheck(is_portrait=True, findings=[PhotoFinding(rule_id="PH-05", result="fix", note="Glare on glasses")], summary="Nearly there"), GeminiUsage(model="gemma-4-26b-a4b-it", latency_ms=5)
+
+    monkeypatch.setattr(checks_module, "check_photo", fake_check)
+    png = b"\x89PNG\r\n\x1a\n" + b"0" * 64
+    resp = client.post("/checks/photo", headers=h("c1"), data={"language": "en"}, files={"file": ("me.png", png, "image/png")})
+    assert resp.status_code == 200 and resp.json()["findings"][0]["rule_id"] == "PH-05"
+    pdf = b"%PDF-1.4 test"
+    assert client.post("/checks/photo", headers=h("c1"), files={"file": ("me.pdf", pdf, "application/pdf")}).status_code == 400
+    assert len(client.get("/checks/photo/rules", headers=h("c1")).json()) == 7

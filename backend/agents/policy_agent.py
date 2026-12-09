@@ -54,7 +54,13 @@ Rules for your answer:
 
 
 def load_passages() -> list[Passage]:
-    return [Passage.model_validate(p) for p in json.loads(PASSAGES_PATH.read_text(encoding="utf-8"))]
+    """Published source passages, plus circulars the source watcher has picked up."""
+    passages = [Passage.model_validate(p) for p in json.loads(PASSAGES_PATH.read_text(encoding="utf-8"))]
+    from app.db import get_engine
+    from tools.source_watcher import watcher_passages
+
+    have = {p.id for p in passages}
+    return passages + [p for p in watcher_passages(get_engine()) if p.id not in have]
 
 
 def conflict_pairs(passages: list[Passage]) -> list[tuple[Passage, Passage]]:
@@ -105,6 +111,14 @@ def sample_case(case_id: str) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def case_label(case_id: str) -> str:
+    try:
+        label = sample_case(case_id).get("label") or {}
+    except KeyError:
+        return case_id
+    return label.get("en", case_id) if isinstance(label, dict) else str(label)
+
+
 def sample_case_ids() -> list[str]:
     return sorted(p.name for p in SAMPLES_DIR.iterdir() if (p / "case.json").is_file())
 
@@ -122,8 +136,10 @@ async def case_documents(case_id: str) -> list[ExtractedDocument]:
     return docs
 
 
-def evaluate_case(rules: list[Rule], docs: list[ExtractedDocument], answers: dict[str, Any]) -> list[CheckResult]:
-    applicable = filter_applicable_rules(rules, service="passport", answers=answers)
+def evaluate_case(
+    rules: list[Rule], docs: list[ExtractedDocument], answers: dict[str, Any], service: str = "passport"
+) -> list[CheckResult]:
+    applicable = filter_applicable_rules(rules, service=service, answers=answers)
     return run_all_checks(applicable, docs, answers)
 
 
@@ -131,7 +147,7 @@ def cases_for_rule(rule: Rule) -> list[str]:
     """Sample cases where this rule applies, so the officer can see the change's effect."""
     out = []
     for case_id in sample_case_ids():
-        answers = sample_case(case_id).get("answers", {})
-        if filter_applicable_rules([rule], service="passport", answers=answers):
+        case = sample_case(case_id)
+        if filter_applicable_rules([rule], service=case.get("service", "passport"), answers=case.get("answers", {})):
             out.append(case_id)
     return out

@@ -1,0 +1,25 @@
+{
+  "case_id": "case_06",
+  "service": "certificate_copy",
+  "district": "Batticaloa",
+  "language": "ta",
+  "label": {
+    "en": "Mother's birth certificate, no proof of relationship",
+    "si": "මවගේ උප්පැන්න සහතිකය, ඥාති සම්බන්ධතා සාක්ෂි නැත",
+    "ta": "தாயின் பிறப்புச் சான்றிதழ், உறவுக்கான சான்று இல்லை"
+  },
+  "answers": {
+    "certificate_kind": "birth",
+    "own_certificate": false,
+    "registration_details_ready": true,
+    "fee_ready": true
+  },
+  "expected": {
+    "blocker_rules": [
+      "CC-REL-01"
+    ],
+    "review_rules": []
+  },
+  "split": "tune",
+  "category": "certificate_copy"
+}

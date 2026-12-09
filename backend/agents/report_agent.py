@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 
 from app.config import get_settings
 from app.gemini import GeminiUsage, generate_json_async
+from tools.services import load_services
 from schemas.models import (
     CheckResult,
     JourneyPlan,
@@ -23,15 +24,15 @@ _LANGUAGE_NAMES: dict[LanguageCode, str] = {
 _FALLBACK_DISCLAIMERS: dict[LanguageCode, str] = {
     "en": (
         "Advisory notice: This pre-flight check is for guidance only and does not guarantee "
-        "passport approval. One or more rules used are marked DRAFT and are unverified until "
-        "confirmed against official Department of Immigration and Emigration publications."
+        "approval. One or more rules used are marked DRAFT and are unverified until "
+        "confirmed against the department's official publications."
     ),
     "si": (
-        "උපදේශන නිවේදනය: මෙම පූර්ව පරීක්ෂාව මඟපෙන්වීම සඳහා පමණක් වන අතර ගමන් බලපත්‍ර අනුමැතිය "
+        "උපදේශන නිවේදනය: මෙම පූර්ව පරීක්ෂාව මඟපෙන්වීම සඳහා පමණක් වන අතර අනුමැතිය "
         "සහතික නොකරයි. මෙහි භාවිතා කර ඇති කෙටුම්පත් (DRAFT) නීති තවමත් නිල වශයෙන් තහවුරු කර නොමැත."
     ),
     "ta": (
-        "அறிவுறுத்தல்: இந்த முன்னோட்டச் சரிபார்ப்பு வழிகாட்டுதலுக்கு மட்டுமே; இது கடவுச்சீட்டு "
+        "அறிவுறுத்தல்: இந்த முன்னோட்டச் சரிபார்ப்பு வழிகாட்டுதலுக்கு மட்டுமே; இது "
         "ஒப்புதலை உறுதிப்படுத்தாது. இதில் பயன்படுத்தப்பட்டுள்ள வரைவு (DRAFT) விதிகள் இன்னும் "
         "அதிகாரப்பூர்வமாக சரிபார்க்கப்படவில்லை."
     ),
@@ -69,6 +70,7 @@ def _build_report_prompt(
     journey_plan: JourneyPlan,
     has_draft_rules: bool,
     raw_unknowns: list[str],
+    service_id: str = "passport",
 ) -> str:
     lang_label = _LANGUAGE_NAMES[language]
     payload = {
@@ -97,7 +99,9 @@ def _build_report_prompt(
         ],
         "unknowns": raw_unknowns,
     }
-    return f"""You are writing a clear, helpful citizen-facing pre-flight report for a Sri Lankan passport application.
+    svc = load_services().get(service_id)
+    service_name = f"{svc.name['en']} ({svc.department})" if svc else service_id
+    return f"""You are writing a clear, helpful citizen-facing pre-flight report for a Sri Lankan government service: {service_name}.
 
 STRICT RULES:
 1. Write all output fields in {lang_label}.
@@ -138,6 +142,7 @@ async def write_preflight_report(
         journey_plan=journey_plan,
         has_draft_rules=has_draft_rules,
         raw_unknowns=raw_unknowns,
+        service_id=rules[0].service if rules else "passport",
     )
 
     settings = get_settings()

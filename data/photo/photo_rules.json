@@ -1,0 +1,9 @@
+[
+  {"id": "PH-01", "title": "Plain light background", "text": "DRAFT: The background is plain, light-coloured and even, with no objects, patterns or other people."},
+  {"id": "PH-02", "title": "Face straight to the camera", "text": "DRAFT: The face looks straight at the camera, centred, with the head not tilted or turned."},
+  {"id": "PH-03", "title": "Whole face visible", "text": "DRAFT: The full face is visible from chin to hairline. Hair, hands or clothing do not cover the eyes or face. Head coverings are allowed only for religious reasons and must not hide the face."},
+  {"id": "PH-04", "title": "Eyes open, neutral expression", "text": "DRAFT: Eyes are open and visible, mouth closed, with a neutral expression."},
+  {"id": "PH-05", "title": "No glasses glare or tinted lenses", "text": "DRAFT: No sunglasses or tinted lenses. If glasses are worn, there is no glare and the frames do not cover the eyes."},
+  {"id": "PH-06", "title": "Even lighting, sharp focus", "text": "DRAFT: Lighting is even with no strong shadows on the face or background. The photo is sharp, not blurred or pixelated."},
+  {"id": "PH-07", "title": "Natural, unedited photo", "text": "DRAFT: The photo is recent and not filtered, retouched or edited."}
+]

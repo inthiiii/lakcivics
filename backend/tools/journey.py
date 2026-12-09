@@ -6,8 +6,11 @@ _OFFICE_ORDER: dict[OfficeType, int] = {
     "registrar": 0,
     "grama_niladhari": 1,
     "divisional_secretariat": 2,
+    "medical_centre": 2,
+    "police_station": 2,
     "online": 3,
     "passport_office": 4,
+    "dmt_office": 4,
 }
 
 

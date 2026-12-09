@@ -115,7 +115,7 @@ class BaselineResult(BaseModel):
     checks: list[BaselineCheck]
 
 
-BASELINE_PROMPT = """You check Sri Lankan passport applications before the citizen travels to an office.
+BASELINE_PROMPT = """You check Sri Lankan government service applications ({service}) before the citizen travels to an office.
 
 Below are the official rules (JSON), the applicant's answers, and the applicant's documents.
 For EVERY rule that applies to this applicant, return one check:
@@ -141,9 +141,15 @@ async def run_baseline(case: Case) -> dict[str, Any]:
     from app.gemini import generate_json_async
     from tools.retrieval import load_rules
 
-    rules = [r.model_dump(mode="json", include={"id", "title", "condition", "required_docs", "fields", "excerpt"}) for r in load_rules()]
+    service = case.data.get("service", "passport")
+    rules = [
+        r.model_dump(mode="json", include={"id", "title", "condition", "required_docs", "fields", "excerpt"})
+        for r in load_rules()
+        if r.service == service
+    ]
     parts: list[Any] = [
         BASELINE_PROMPT.format(
+            service=service.replace("_", " "),
             rules=json.dumps(rules, ensure_ascii=False, indent=1),
             answers=json.dumps(case.data.get("answers", {}), ensure_ascii=False),
         )

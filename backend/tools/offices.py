@@ -54,6 +54,9 @@ _OFFSETS: dict[str, tuple[float, float]] = {
     "grama_niladhari": (0.012, -0.010),
     "divisional_secretariat": (-0.006, 0.008),
     "registrar": (0.004, 0.014),
+    "dmt_office": (-0.015, -0.012),
+    "medical_centre": (0.009, 0.018),
+    "police_station": (-0.010, 0.002),
 }
 
 OFFICE_LABELS: dict[str, str] = {
@@ -61,6 +64,9 @@ OFFICE_LABELS: dict[str, str] = {
     "divisional_secretariat": "Divisional Secretariat",
     "registrar": "District Registrar",
     "passport_office": "Passport office",
+    "dmt_office": "Department of Motor Traffic",
+    "medical_centre": "Driving medical centre",
+    "police_station": "Police station",
     "online": "Online",
 }
 

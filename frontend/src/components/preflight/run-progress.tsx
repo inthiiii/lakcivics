@@ -26,6 +26,9 @@ function running(done: Set<Stage>): Set<Stage> {
 
 export function modelLabel(model: string | null | undefined) {
   if (!model) return "Rules engine";
+  if (model.startsWith("ollama:")) return `${model.slice(7).replace(/^gemma/, "Gemma ").split(":")[0]} (local)`;
+  const gemma = model.match(/^gemma-(\d+)-(\d+b)/);
+  if (gemma) return `Gemma ${gemma[1]} ${gemma[2].toUpperCase()}`;
   return model.replace(/^gemini-/, "Gemini ").replace(/-flash$/, " Flash").replace(/-pro$/, " Pro").replace(/-001$/, "");
 }
 

@@ -1,0 +1,25 @@
+{
+  "case_id": "case_05",
+  "service": "driving_licence",
+  "district": "Gampaha",
+  "language": "en",
+  "label": {
+    "en": "First licence, no medical certificate",
+    "si": "පළමු බලපත්‍රය, වෛද්‍ය සහතිකය නැත",
+    "ta": "முதல் உரிமம், மருத்துவச் சான்றிதழ் இல்லை"
+  },
+  "answers": {
+    "age": 24,
+    "application_type": "first_time",
+    "exam_booked": true,
+    "fee_ready": true
+  },
+  "expected": {
+    "blocker_rules": [
+      "DL-DOC-02"
+    ],
+    "review_rules": []
+  },
+  "split": "tune",
+  "category": "driving_licence"
+}

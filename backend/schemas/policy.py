@@ -41,6 +41,8 @@ class Conflict(SQLModel, table=True):
     reviewed_by: str | None = None
     reviewed_at: datetime | None = None
     applied_version: int | None = None
+    # Officer-reviewable public notice drafted from an approved change: {en|si|ta: {title, body}}.
+    notice: dict[str, Any] | None = SQLField(default=None, sa_column=Column(JSON))
     created_at: datetime = SQLField(default_factory=_now)
 
 

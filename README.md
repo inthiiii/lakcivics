@@ -12,13 +12,20 @@ evidence that helps the office fix confusing rules. Built on Gemini and Google A
 
 **For citizens: Civic Preflight**
 
-- Answer up to 5 questions (age, first passport or renewal, name change, fee, appointment) and upload the
-  birth certificate, NIC and application form, or pick a sample case.
+- Pick a service: passport (live), or the preview services NIC, driving licence, birth or marriage
+  certificate copy, and police clearance. Answer a few questions and upload your documents, or pick a
+  sample case.
 - Gemini reads each document and returns typed fields with the exact text it read them from.
 - Plain-code checks compare the fields with the published rules. The AI never decides on its own whether
   a document passes. Every finding links to its official source.
 - A report in English, Sinhala or Tamil: what to fix, what to double-check, and which offices to visit in
   which order, on a map.
+- The report can be read aloud (the browser's own Sinhala, Tamil or English voice) and printed as an
+  appointment-day checklist. If an officer changes a rule after the report was made, the report says so.
+- Expiry reminders: expiry dates read from past checks ("Your passport expires in 6 months"). Only the date
+  and document type are kept. SMS reminders are on the roadmap.
+- Photo check: Gemini compares a photo with the studio-photo rules before the trip. Advice only; never stored.
+- Accessibility menu: larger text, high contrast, reduced motion. Skip link and keyboard support throughout.
 
 **For officers: Policy Mirror**
 
@@ -28,6 +35,31 @@ evidence that helps the office fix confusing rules. Built on Gemini and Google A
 - The officer approves, edits, rejects or sends back each recommendation. Approval creates a new rule version
   with an audit entry.
 - Re-run a sample case against the original and the current rules to see a blocker cleared.
+- After approving, Gemini drafts a public notice about the change in English, Sinhala and Tamil for the
+  officer to review and copy. LakCivics never publishes it.
+- Source watcher: watches a circulars feed (`data/sources/feed.json`, standing in for a gazette feed) and the
+  department websites in `data/sources/watch.json`. A new circular starts a Policy Mirror comparison on its
+  own; a changed website is flagged for an officer.
+- Office load forecast: expected checks per day for the next week in each district, from anonymous events
+  (weekday average over 4 weeks times the recent trend).
+
+**Adding a service: publish rules, not code**
+
+A department adds a service with data only:
+
+1. Its questions in `data/services.json` (number, yes/no or choice, labelled in English, Sinhala and Tamil).
+2. Its rules in `data/rules/<service>_rules.json`. Each rule names its source, condition, required documents,
+   the office to visit and the action to take.
+3. Sources in `data/sources/sources.json` and, for the demo, a sample case in `data/synthetic/`.
+
+The server loads new rules on its next start as version 1, and officers version and audit them from there.
+All rules outside the passport service are marked DRAFT until a department verifies them.
+
+**Roadmap**
+
+- Counter-staff view: the citizen shows a QR code of their report and the officer sees the checklist. Needs
+  consent and privacy design first (one-time, expiring, citizen-controlled), so it is not built.
+- SMS reminders for expiry dates and appointments.
 
 ## Architecture
 
@@ -117,6 +149,11 @@ session without a Google account. Officer sign-up with Google needs `OFFICER_INV
 
 The first start seeds 4 weeks of synthetic friction events so the officer dashboard has data
 (`DEMO_SEED=false` turns it off). **Reset demo** on the Policy Mirror page puts the rules back to version 1.
+
+When the Gemini free-tier quota runs out, calls fall back to Gemma through the same API key
+(`GEMMA_MODEL`, slower) and then, if `OLLAMA_MODEL` is set, to a local Gemma in [Ollama](https://ollama.com)
+(for example `ollama pull gemma3:12b`; local models can't read PDFs). `WATCH_INTERVAL_MINUTES` runs the
+source watcher on a timer; by default it only runs when an officer clicks **Check sources now**.
 
 Check which Gemini models your key can use:
 

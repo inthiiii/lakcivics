@@ -7,10 +7,12 @@ import { ReadinessRing } from "@/components/preflight/status";
 import { api } from "@/lib/api";
 import type { CheckSummary } from "@/lib/checks";
 import { useI18n } from "@/lib/i18n";
+import { pick, useServices } from "@/lib/services";
 
 /** The citizen's saved reports, newest first. */
 export function CheckList({ limit }: { limit?: number }) {
   const { t, lang } = useI18n();
+  const { services } = useServices();
   const [checks, setChecks] = useState<CheckSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,7 +46,11 @@ export function CheckList({ limit }: { limit?: number }) {
             <ReadinessRing value={c.readiness} size={56} />
             <div className="min-w-0 flex-1">
               <p className="font-medium text-ink">
-                {t("pf.title")} · {c.district}
+                {(() => {
+                  const svc = services?.find((s) => s.id === c.service);
+                  return svc ? pick(svc.name, lang) : t("pf.title");
+                })()}{" "}
+                · {c.district}
               </p>
               <p className="text-sm text-muted-foreground">{fmt.format(new Date(c.created_at))}</p>
               <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm">

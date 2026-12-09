@@ -1,0 +1,160 @@
+[
+  {
+    "id": "DL-ELIG-01",
+    "service": "driving_licence",
+    "title": "Minimum age for a light vehicle licence",
+    "condition": "age < 18",
+    "requirement_type": "eligibility",
+    "required_docs": [],
+    "fields": [],
+    "source_id": "SRC-DMT-01",
+    "excerpt": "DRAFT: Applicants for a light vehicle driving licence must be at least 18 years old.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "dmt_office",
+    "action": "Wait until you are 18 before applying."
+  },
+  {
+    "id": "DL-DOC-01",
+    "service": "driving_licence",
+    "title": "National Identity Card",
+    "condition": "always",
+    "requirement_type": "document",
+    "required_docs": [
+      "nic"
+    ],
+    "fields": [
+      "full_name",
+      "nic_number"
+    ],
+    "source_id": "SRC-DMT-01",
+    "excerpt": "DRAFT: Applicants must produce their National Identity Card.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "dmt_office",
+    "action": "Bring your NIC. If you don't have one yet, apply for it first.",
+    "related_service": "nic"
+  },
+  {
+    "id": "DL-DOC-02",
+    "service": "driving_licence",
+    "title": "Medical certificate",
+    "condition": "always",
+    "requirement_type": "document",
+    "required_docs": [
+      "medical_certificate"
+    ],
+    "fields": [
+      "full_name"
+    ],
+    "source_id": "SRC-DMT-01",
+    "excerpt": "DRAFT: A medical certificate from the National Transport Medical Institute or an approved centre is required.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "medical_centre",
+    "action": "Get your driving medical at the National Transport Medical Institute or an approved centre."
+  },
+  {
+    "id": "DL-DOC-03",
+    "service": "driving_licence",
+    "title": "Driving licence application form",
+    "condition": "always",
+    "requirement_type": "document",
+    "required_docs": [
+      "driving_licence_application"
+    ],
+    "fields": [
+      "full_name",
+      "nic_number"
+    ],
+    "source_id": "SRC-DMT-01",
+    "excerpt": "DRAFT: A completed application form must be submitted to the Department of Motor Traffic.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [
+      "DL-DOC-02"
+    ],
+    "office_type": "dmt_office",
+    "action": "Fill in the application form with your details exactly as on your NIC."
+  },
+  {
+    "id": "DL-DOC-04",
+    "service": "driving_licence",
+    "title": "Current licence for renewal",
+    "condition": "application_type == 'renewal'",
+    "requirement_type": "document",
+    "required_docs": [
+      "old_driving_licence"
+    ],
+    "fields": [
+      "expiry_date"
+    ],
+    "source_id": "SRC-DMT-01",
+    "excerpt": "DRAFT: Renewals must produce the current or expired driving licence.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "dmt_office",
+    "action": "Bring your current driving licence."
+  },
+  {
+    "id": "DL-EXAM-01",
+    "service": "driving_licence",
+    "title": "Written exam booked",
+    "condition": "application_type == 'first_time'",
+    "requirement_type": "answer",
+    "required_docs": [],
+    "fields": [
+      "exam_booked"
+    ],
+    "source_id": "SRC-DMT-01",
+    "excerpt": "DRAFT: First-time applicants must pass the written examination before the practical test.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "dmt_office",
+    "action": "Book the written exam at the Department of Motor Traffic."
+  },
+  {
+    "id": "DL-MATCH-01",
+    "service": "driving_licence",
+    "title": "Name matches your NIC",
+    "condition": "always",
+    "requirement_type": "field_match",
+    "required_docs": [
+      "nic",
+      "driving_licence_application"
+    ],
+    "fields": [
+      "full_name"
+    ],
+    "source_id": "SRC-DMT-01",
+    "excerpt": "DRAFT: The name on the application must match the National Identity Card.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "dmt_office",
+    "action": "Write your name exactly as on your NIC."
+  },
+  {
+    "id": "DL-FEE-01",
+    "service": "driving_licence",
+    "title": "Licence fee",
+    "condition": "always",
+    "requirement_type": "fee",
+    "required_docs": [],
+    "fields": [
+      "fee_ready"
+    ],
+    "source_id": "SRC-DMT-01",
+    "excerpt": "DRAFT: The licence fee is paid at the Department of Motor Traffic.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "dmt_office",
+    "action": "Have the licence fee ready."
+  }
+]

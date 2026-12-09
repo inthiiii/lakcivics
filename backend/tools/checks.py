@@ -426,8 +426,16 @@ def evaluate_rule(
         return check_field_match_rule(rule, documents)
     if rule.requirement_type == "validity":
         return check_validity_rule(rule, documents, reference_date=reference_date)
-    if rule.requirement_type in ("fee", "appointment"):
+    if rule.requirement_type in ("fee", "appointment", "answer"):
         return check_answer_flag_rule(rule, answers)
+    if rule.requirement_type == "eligibility":
+        # Only applicable when its condition holds, which is exactly the case that blocks.
+        return CheckResult(
+            rule_id=rule.id,
+            result="blocker",
+            reason=f"Not eligible yet: {rule.title}.",
+            evidence=[_rule_evidence(rule)],
+        )
     return CheckResult(
         rule_id=rule.id,
         result="unknown",

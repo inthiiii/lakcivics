@@ -32,6 +32,7 @@ import { useAuth } from "@/components/auth/auth-provider";
 import { Logo } from "@/components/brand/logo";
 import { LoopDiagram } from "@/components/landing/loop-diagram";
 import { OfficesMap } from "@/components/landing/offices-map";
+import { MoreSection, ServicesSection } from "@/components/landing/services-section";
 import { ReadinessRing, StatusChip } from "@/components/preflight/status";
 import { LanguageSwitcher } from "@/components/shell/language-switcher";
 import { buttonVariants } from "@/components/ui/button";
@@ -48,9 +49,11 @@ export function Landing() {
         <Hero />
         <Problem />
         <Citizens />
+        <ServicesSection />
         <Officers />
         <MapSection />
         <LoopSection />
+        <MoreSection />
         <Privacy />
         <BuiltWith />
         <Faq />
@@ -498,6 +501,7 @@ function BuiltWith() {
   const items: [string, StringKey, typeof Bot][] = [
     ["Gemini", "ld.builtGemini", Sparkles],
     ["Gemini embeddings", "ld.builtEmbed", ScanSearch],
+    ["Gemma", "ld.builtGemma", Bot],
     ["Agent Development Kit", "ld.builtAdk", Waypoints],
     ["Firebase Authentication", "ld.builtFirebase", KeyRound],
   ];
@@ -506,7 +510,7 @@ function BuiltWith() {
       <Reveal>
         <Heading title={t("ld.builtTitle")} />
       </Reveal>
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {items.map(([name, body, Icon], i) => (
           <Reveal key={name} delay={i * 0.06} className="h-full">
             <div className="h-full rounded-3xl border bg-card p-6">

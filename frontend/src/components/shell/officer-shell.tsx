@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Logo } from "@/components/brand/logo";
+import { AccessibilityMenu } from "@/components/shell/accessibility-menu";
 import { LanguageSwitcher } from "@/components/shell/language-switcher";
 import { UserMenu } from "@/components/shell/user-menu";
 import { useI18n, type StringKey } from "@/lib/i18n";
@@ -51,7 +52,7 @@ export function OfficerShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="glass sticky top-0 z-30 border-x-0 border-t-0 border-b border-border">
+        <header className="glass sticky print:hidden top-0 z-30 border-x-0 border-t-0 border-b border-border">
           <div className="flex h-16 items-center gap-4 px-4 md:px-8">
             <Link href="/officer" className="lg:hidden">
               <Logo />
@@ -77,11 +78,12 @@ export function OfficerShell({ children }: { children: ReactNode }) {
                 </span>
               )}
               <LanguageSwitcher className="hidden md:inline-flex" />
+            <AccessibilityMenu />
               <UserMenu />
             </div>
           </div>
         </header>
-        <main className="w-full flex-1 px-4 py-8 md:px-8">{children}</main>
+        <main id="main" tabIndex={-1} className="w-full flex-1 px-4 py-8 md:px-8 outline-none print:p-0">{children}</main>
       </div>
     </div>
   );

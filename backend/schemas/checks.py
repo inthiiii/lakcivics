@@ -25,6 +25,8 @@ class PreflightCheck(SQLModel, table=True):
     trace: list[dict[str, Any]] = Field(default_factory=list, sa_column=Column(JSON))
     rules: list[dict[str, Any]] = Field(default_factory=list, sa_column=Column(JSON))
     stops: list[dict[str, Any]] = Field(default_factory=list, sa_column=Column(JSON))
+    # Only the type and expiry date of documents that have one, for reminders. Never the document itself.
+    expiries: list[dict[str, Any]] | None = Field(default=None, sa_column=Column(JSON))
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
@@ -41,6 +43,9 @@ class CheckSummary(BaseModel):
 
 
 class CheckDetail(CheckSummary):
+    # Rules an officer changed after this report was made: {id, title, was, now}.
+    changed_rules: list[dict[str, Any]] = []
+    expiries: list[dict[str, Any]] | None = None
     answers: dict[str, Any]
     report: dict[str, Any]
     trace: list[dict[str, Any]]
@@ -51,6 +56,7 @@ class CheckDetail(CheckSummary):
 class SampleCase(BaseModel):
     id: str
     label: str
+    labels: dict[str, str] = {}
     district: str
     answers: dict[str, Any]
     files: list[str]

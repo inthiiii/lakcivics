@@ -3,6 +3,7 @@
 import json
 import logging
 import uuid
+from datetime import datetime
 from typing import Any, AsyncIterator
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
@@ -11,58 +12,55 @@ from sqlmodel import Session, select
 
 from agents.coordinator import PIPELINE_STAGES, stream_preflight_inputs
 from agents.document_agent import ALLOWED_EXTENSIONS
+from agents.photo_agent import check_photo, photo_rules
 from app.db import get_engine, record_friction_events
 from app.gemini import GeminiNotConfigured
 from app.uploads import read_uploads, temp_files
 from app.users import require_role
 from schemas.checks import CheckDetail, CheckSummary, PreflightCheck, SampleCase
-from schemas.models import LanguageCode
+from schemas.models import ExtractedDocument, LanguageCode
 from schemas.users import DISTRICTS, UserProfile
 from tools.offices import locate_journey
 from tools.retrieval import REPO_ROOT
+from tools.rule_store import active_rules
+from tools.services import AnswerError, Service, clean_answers, get_service
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/checks", tags=["checks"])
 citizen = require_role("citizen")
 
 SAMPLES_DIR = REPO_ROOT / "data" / "synthetic"
-SAMPLE_LABELS = {
-    "case_01": "Adult, first passport, documents in order",
-    "case_02": "Name changed after marriage",
-    "case_03": "Child applicant",
-}
 
 
-def _clean_answers(raw: str) -> dict[str, Any]:
-    """Accept only the known questions, with the right types."""
+def _service(service_id: str) -> Service:
+    try:
+        return get_service(service_id)
+    except KeyError as exc:
+        raise HTTPException(400, "Unknown service.") from exc
+
+
+def _clean_answers(service: Service, raw: str) -> dict[str, Any]:
+    """Accept only this service's questions, with the right types."""
     try:
         data = json.loads(raw)
     except json.JSONDecodeError as exc:
         raise HTTPException(400, "Your answers couldn't be read. Go back and try again.") from exc
-    if not isinstance(data, dict):
-        raise HTTPException(400, "Your answers couldn't be read. Go back and try again.")
-    out: dict[str, Any] = {}
-    age = data.get("age")
-    if isinstance(age, int) and not isinstance(age, bool) and 0 <= age <= 120:
-        out["age"] = age
-    if data.get("application_type") in ("first_time", "renewal"):
-        out["application_type"] = data["application_type"]
-    for key in ("name_changed", "fee_ready", "appointment_booked"):
-        if isinstance(data.get(key), bool):
-            out[key] = data[key]
-    if "age" not in out or "application_type" not in out:
-        raise HTTPException(400, "Tell us your age and whether this is a first passport or a renewal.")
-    return out
+    try:
+        return clean_answers(service, data)
+    except AnswerError as exc:
+        raise HTTPException(400, str(exc)) from exc
 
 
-def _sample_dir(case_id: str):
-    if case_id not in SAMPLE_LABELS:
+def _case(case_id: str) -> dict[str, Any]:
+    path = SAMPLES_DIR / case_id / "case.json"
+    if not case_id.startswith("case_") or not path.is_file():
         raise HTTPException(400, "Unknown sample case.")
-    return SAMPLES_DIR / case_id
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _sample_files(case_id: str) -> list[tuple[str, bytes]]:
-    docs = _sample_dir(case_id) / "documents"
+    _case(case_id)
+    docs = SAMPLES_DIR / case_id / "documents"
     return [
         (p.suffix.lower(), p.read_bytes())
         for p in sorted(docs.iterdir())
@@ -70,24 +68,49 @@ def _sample_files(case_id: str) -> list[tuple[str, bytes]]:
     ]
 
 
+_DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d %b %Y", "%d %B %Y")
+
+
+def document_expiries(docs: list[ExtractedDocument]) -> list[dict[str, Any]]:
+    """Expiry dates the documents show, as {doc_type, expiry_date}. Unreadable dates are skipped."""
+    out = []
+    for doc in docs:
+        for f in doc.fields:
+            if f.name != "expiry_date" or not f.value or f.confidence < 0.5:
+                continue
+            for fmt in _DATE_FORMATS:
+                try:
+                    day = datetime.strptime(f.value.strip(), fmt).date()
+                except ValueError:
+                    continue
+                out.append({"doc_type": doc.doc_type, "expiry_date": day.isoformat()})
+                break
+    return out
+
+
 def _sse(event: str, data: Any) -> str:
     return f"event: {event}\ndata: {json.dumps(data, default=str)}\n\n"
 
 
 @router.get("/samples", response_model=list[SampleCase])
-def list_samples(_: UserProfile = Depends(citizen)) -> list[SampleCase]:
-    """Synthetic cases a demo user can run without uploading anything."""
+def list_samples(service: str = "passport", _: UserProfile = Depends(citizen)) -> list[SampleCase]:
+    """Synthetic cases for one service that a demo user can run without uploading anything."""
     out = []
-    for case_id, label in SAMPLE_LABELS.items():
-        case = json.loads((_sample_dir(case_id) / "case.json").read_text(encoding="utf-8"))
-        docs = _sample_dir(case_id) / "documents"
+    for case_dir in sorted(SAMPLES_DIR.iterdir()):
+        if not (case_dir / "case.json").is_file():
+            continue
+        case = _case(case_dir.name)
+        if case.get("service", "passport") != service:
+            continue
+        label = case.get("label") or {}
         out.append(
             SampleCase(
-                id=case_id,
-                label=label,
+                id=case_dir.name,
+                label=label.get("en", case_dir.name) if isinstance(label, dict) else str(label),
+                labels=label if isinstance(label, dict) else {},
                 district=case.get("district", "Colombo"),
                 answers=case.get("answers", {}),
-                files=sorted(p.name for p in docs.iterdir() if p.suffix.lower() in ALLOWED_EXTENSIONS),
+                files=sorted(p.name for p in (case_dir / "documents").iterdir() if p.suffix.lower() in ALLOWED_EXTENSIONS),
             )
         )
     return out
@@ -97,6 +120,7 @@ def list_samples(_: UserProfile = Depends(citizen)) -> list[SampleCase]:
 async def run_check(
     profile: UserProfile = Depends(citizen),
     language: LanguageCode = Form("en"),
+    service: str = Form("passport"),
     answers: str = Form(...),
     district: str = Form(""),
     sample_case: str = Form(""),
@@ -107,9 +131,12 @@ async def run_check(
     Events: `start` (stage names), `stage` (one per finished agent), `result` (saved check id),
     `error` (a message safe to show the citizen).
     """
-    clean = _clean_answers(answers)
+    svc = _service(service)
+    clean = _clean_answers(svc, answers)
     clean_district = district if district in DISTRICTS else (profile.district or "Colombo")
     if sample_case:
+        if _case(sample_case).get("service", "passport") != svc.id:
+            raise HTTPException(400, "That sample case is for a different service.")
         uploads = _sample_files(sample_case)
     else:
         uploads = await read_uploads(files)  # read now: uploads close once this handler returns
@@ -125,7 +152,7 @@ async def run_check(
             with temp_files(uploads) as paths:
                 async for item in stream_preflight_inputs(
                     case_id=check_id,
-                    service="passport",
+                    service=svc.id,
                     answers=clean,
                     district=clean_district,
                     file_paths=paths,
@@ -135,6 +162,7 @@ async def run_check(
                         yield _sse("stage", {"agent": item["agent"], "traces": item["traces"]})
                     else:
                         report, trace, rules = item["report"], item["trace"], item["rules"]
+                        expiries = document_expiries(item.get("documents", []))
         except GeminiNotConfigured:
             yield _sse("error", {"message": "The AI service isn't set up on this server."})
             return
@@ -147,6 +175,7 @@ async def run_check(
         record = PreflightCheck(
             id=check_id,
             uid=uid,
+            service=svc.id,
             district=clean_district,
             language=language,
             readiness=report.readiness,
@@ -157,16 +186,17 @@ async def run_check(
             report=report.model_dump(mode="json"),
             trace=[t.model_dump(mode="json") for t in trace],
             rules=[
-                r.model_dump(mode="json", include={"id", "title", "excerpt", "source_id", "status", "version", "action", "office_type"})
+                r.model_dump(mode="json", include={"id", "title", "excerpt", "source_id", "status", "version", "action", "office_type", "related_service"})
                 for r in rules
             ],
             stops=[s.model_dump(mode="json") for s in stops],
+            expiries=expiries,
         )
         with Session(get_engine()) as session:
             session.add(record)
             session.commit()
         try:
-            record_friction_events(service="passport", district=clean_district, checks=report.checks)
+            record_friction_events(service=svc.id, district=clean_district, checks=report.checks)
         except Exception:
             logger.exception("Couldn't record anonymous friction events for %s", check_id)
         yield _sse("result", {"id": check_id})
@@ -197,10 +227,61 @@ def _own(check_id: str, uid: str, session: Session) -> PreflightCheck:
     return row
 
 
-@router.get("/{check_id}", response_model=CheckDetail)
-def read_check(check_id: str, profile: UserProfile = Depends(citizen)) -> PreflightCheck:
+_IMAGE_MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+
+
+@router.get("/photo/rules")
+def list_photo_rules(_: UserProfile = Depends(citizen)) -> list[dict[str, str]]:
+    return photo_rules()
+
+
+@router.post("/photo")
+async def run_photo_check(
+    profile: UserProfile = Depends(citizen),
+    language: LanguageCode = Form("en"),
+    file: UploadFile = File(...),
+) -> dict[str, Any]:
+    """Check one photo against the studio-photo rules. Advisory; the photo is never stored."""
+    [(ext, data)] = await read_uploads([file])
+    if ext not in _IMAGE_MIME:
+        raise HTTPException(400, "Use a JPG, PNG or WEBP photo.")
+    try:
+        result, usage = await check_photo(data, _IMAGE_MIME[ext], language)
+    except GeminiNotConfigured as exc:
+        raise HTTPException(503, "The AI service isn't set up on this server.") from exc
+    except Exception as exc:
+        logger.exception("Photo check failed for %s", profile.uid)
+        raise HTTPException(503, "The AI service may be busy. Try again in a minute.") from exc
+    return result.model_dump() | {"model": usage.model, "latency_ms": usage.latency_ms}
+
+
+@router.get("/expiries")
+def list_expiries(profile: UserProfile = Depends(citizen)) -> list[dict[str, Any]]:
+    """Every expiry date found in this citizen's checks, newest reading per document type."""
     with Session(get_engine()) as session:
-        return _own(check_id, profile.uid, session)
+        rows = session.exec(
+            select(PreflightCheck).where(PreflightCheck.uid == profile.uid).order_by(PreflightCheck.created_at.desc())  # type: ignore[union-attr]
+        ).all()
+    seen: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        for e in row.expiries or []:
+            seen.setdefault(e["doc_type"], e | {"check_id": row.id})
+    return sorted(seen.values(), key=lambda e: e["expiry_date"])
+
+
+@router.get("/{check_id}", response_model=CheckDetail)
+def read_check(check_id: str, profile: UserProfile = Depends(citizen)) -> dict[str, Any]:
+    engine = get_engine()
+    with Session(engine) as session:
+        row = _own(check_id, profile.uid, session)
+        data = row.model_dump(mode="json")
+    current = {r.id: r for r in active_rules(engine)}
+    data["changed_rules"] = [
+        {"id": r["id"], "title": current[r["id"]].title, "was": r.get("version", 1), "now": current[r["id"]].version}
+        for r in row.rules
+        if r["id"] in current and current[r["id"]].version > r.get("version", 1)
+    ]
+    return data
 
 
 @router.delete("/{check_id}", status_code=status.HTTP_204_NO_CONTENT)

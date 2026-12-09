@@ -230,3 +230,42 @@
     }
   }
 }
+
+/* Accessibility settings (components/shell/accessibility-menu.tsx), set as classes on <html>. */
+html.a11y-text-lg {
+  font-size: 112.5%;
+}
+html.a11y-text-xl {
+  font-size: 125%;
+}
+html.a11y-contrast {
+  --muted-foreground: #2b3a4f;
+  --border: #5b6b82;
+  --input: #5b6b82;
+  --review-on: #4d3400;
+  --success-on: #073d24;
+  --danger-on: #7a0a0a;
+  --glass-bg: #ffffff;
+}
+html.a11y-contrast .glass {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.a11y-contrast a:not([class*="button"]) {
+  text-decoration: underline;
+}
+html.a11y-motion *,
+html.a11y-motion *::before,
+html.a11y-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+}

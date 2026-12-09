@@ -5,11 +5,11 @@ from typing import Any
 from sqlalchemy.engine import Engine
 from sqlmodel import Session, func, select
 
-from schemas.models import DocType, Rule
+from schemas.models import DOC_SUBTYPES, DocType, Rule
 from schemas.policy import AuditEntry, ProposedChange, RuleVersion
 from tools.retrieval import ConditionSyntaxError, evaluate_condition, load_rules
 
-KNOWN_DOCS: set[str] = set(DocType.__args__) | {"parent_consent", "marriage_certificate"}  # type: ignore[attr-defined]
+KNOWN_DOCS: set[str] = (set(DocType.__args__) - {"other"}) | DOC_SUBTYPES  # type: ignore[attr-defined]
 _PROBE_ANSWERS = {"age": 30, "application_type": "first_time", "name_changed": False, "fee_ready": True, "appointment_booked": True}
 
 
@@ -18,11 +18,11 @@ class RuleChangeError(ValueError):
 
 
 def seed_rules(engine: Engine) -> int:
-    """Load data/rules into the database as version 1, once."""
+    """Load data/rules into the database as version 1. Rules already there are left alone,
+    so a newly published service file is picked up on the next start."""
     with Session(engine) as session:
-        if session.exec(select(func.count()).select_from(RuleVersion)).one() > 0:
-            return 0
-        rules = load_rules()
+        have = set(session.exec(select(RuleVersion.rule_id)).all())
+        rules = [r for r in load_rules() if r.id not in have]
         for rule in rules:
             session.add(
                 RuleVersion(

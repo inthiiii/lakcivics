@@ -342,7 +342,7 @@ async def stream_preflight_inputs(
     runner = Runner(app_name=app_name, agent=build_coordinator(), session_service=session_service)
     trigger_message = types.Content(
         role="user",
-        parts=[types.Part.from_text(text=f"Run passport preflight check for case {case_id}.")],
+        parts=[types.Part.from_text(text=f"Run {service} preflight check for case {case_id}.")],
     )
 
     async for event in runner.run_async(user_id=user_id, session_id=session_id, new_message=trigger_message):
@@ -373,6 +373,7 @@ async def stream_preflight_inputs(
         "report": PreflightReport.model_validate(state["preflight_report"]),
         "trace": traces,
         "rules": [Rule.model_validate(r) for r in state.get("applicable_rules", [])],
+        "documents": [ExtractedDocument.model_validate(d) for d in state.get("extracted_documents", [])],
     }
 
 

@@ -4,14 +4,17 @@ import { BadgeCheck, ChevronDown, FileClock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
+import { ServiceIcon } from "@/components/preflight/service-icon";
 import { useI18n } from "@/lib/i18n";
+import { pick, useServices } from "@/lib/services";
 import { parseUtc, type AuditRow, type RuleRow, type RuleVersionRow } from "@/lib/officer";
 import { cn } from "@/lib/utils";
 
 const DIFF_KEYS = ["title", "condition", "required_docs", "fields", "office_type", "excerpt", "action", "status"] as const;
 
 export default function RulesPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const { services } = useServices();
   const [rules, setRules] = useState<RuleRow[] | null>(null);
   const [audit, setAudit] = useState<AuditRow[]>([]);
 
@@ -31,10 +34,30 @@ export default function RulesPage() {
         <p className="mt-1 text-muted-foreground">{t("rv.sub")}</p>
       </div>
 
-      <ul className="space-y-2">
-        {rules === null && <li className="h-64 animate-pulse rounded-2xl bg-muted" />}
-        {rules?.map((r) => <RuleItem key={r.id} rule={r} />)}
-      </ul>
+      <p className="rounded-2xl border border-dashed bg-card px-5 py-4 text-sm text-muted-foreground">{t("rv.publish")}</p>
+
+      {rules === null && <div className="h-64 animate-pulse rounded-2xl bg-muted" />}
+      {rules &&
+        [...new Set(rules.map((r) => r.service))].map((sid) => {
+          const svc = services?.find((s) => s.id === sid);
+          const group = rules.filter((r) => r.service === sid);
+          return (
+            <section key={sid} aria-labelledby={`svc-${sid}`}>
+              <h2 id={`svc-${sid}`} className="flex flex-wrap items-center gap-2 text-lg font-semibold">
+                <ServiceIcon name={svc?.icon ?? "file"} className="size-5 text-brand" />
+                {svc ? pick(svc.name, lang) : sid}
+                <span className="text-sm font-normal text-muted-foreground">
+                  · {svc?.department ?? ""} · <span className="font-mono">data/rules/{sid}_rules.json</span> · {group.length}
+                </span>
+              </h2>
+              <ul className="mt-3 space-y-2">
+                {group.map((r) => (
+                  <RuleItem key={r.id} rule={r} />
+                ))}
+              </ul>
+            </section>
+          );
+        })}
 
       <section>
         <h2 className="flex items-center gap-2 text-xl font-semibold">

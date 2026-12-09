@@ -1,6 +1,7 @@
 from functools import lru_cache
 from typing import Iterable
 
+from sqlalchemy import inspect, text
 from sqlalchemy.engine import Engine
 from sqlmodel import Session, SQLModel, create_engine
 
@@ -9,6 +10,7 @@ from schemas.models import CheckResult, FrictionEvent
 from schemas.checks import PreflightCheck  # noqa: F401  (registers the table)
 from schemas.policy import AuditEntry, Conflict, RuleVersion  # noqa: F401  (registers the tables)
 from schemas.users import UserProfile  # noqa: F401  (registers the table)
+from tools.source_watcher import PageSnapshot, SeenCircular  # noqa: F401  (registers the tables)
 
 
 @lru_cache
@@ -17,7 +19,23 @@ def get_engine(database_url: str | None = None) -> Engine:
     connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
     engine = create_engine(url, connect_args=connect_args)
     SQLModel.metadata.create_all(engine)
+    _add_missing_columns(engine)
     return engine
+
+
+def _add_missing_columns(engine: Engine) -> None:
+    """create_all doesn't alter existing tables, so add columns that newer code expects (prototype-grade migration)."""
+    insp = inspect(engine)
+    for table in SQLModel.metadata.sorted_tables:
+        if not insp.has_table(table.name):
+            continue
+        have = {c["name"] for c in insp.get_columns(table.name)}
+        for col in table.columns:
+            if col.name in have:
+                continue
+            ddl = col.type.compile(dialect=engine.dialect)
+            with engine.begin() as conn:
+                conn.execute(text(f'ALTER TABLE "{table.name}" ADD COLUMN "{col.name}" {ddl}'))
 
 
 def record_friction_events(

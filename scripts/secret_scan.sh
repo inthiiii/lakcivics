@@ -16,6 +16,6 @@ echo "Tracked files that should never be committed:"
 if git ls-files | grep -Ei '(^|/)\.env$|\.env\.local$|\.db$|service.?account|adminsdk|\.pem$|\.key$|\.cache/|uploads/'; then found=1; else echo "  none"; fi
 
 echo "Git history (all branches):"
-if git log -p --all | grep -vxF -e "+$SELF" -e "-$SELF" | grep -nE "$PATTERN"; then found=1; else echo "  clean"; fi
+if git log -p --all | grep -vxF -e "+$SELF" -e "-$SELF" -e " $SELF" | grep -nE "$PATTERN"; then found=1; else echo "  clean"; fi
 
 exit $found

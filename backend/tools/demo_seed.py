@@ -53,3 +53,36 @@ def seed_friction(engine: Engine, *, seed: int = 2026) -> int:
         session.add(AuditEntry(actor="system", action="demo.seed", target="friction", detail=f"{count} synthetic friction events"))
         session.commit()
         return count
+
+
+# Other services, added later: weekday-weighted (offices are busiest early in the week, closed on Sunday)
+# so the office load forecast has a realistic shape. (rule, outcome, weight) per service.
+_SERVICE_BASE = {
+    "nic": [("NIC-PHOTO-01", "blocker", 10), ("NIC-DOC-02", "blocker", 8), ("NIC-MATCH-01", "review", 7), ("NIC-DOC-01", "blocker", 4)],
+    "driving_licence": [("DL-DOC-02", "blocker", 12), ("DL-EXAM-01", "blocker", 7), ("DL-MATCH-01", "review", 6), ("DL-FEE-01", "blocker", 3)],
+    "certificate_copy": [("CC-REL-01", "blocker", 7), ("CC-INFO-01", "blocker", 6), ("CC-DOC-02", "blocker", 2)],
+    "police_clearance": [("PC-DOC-03", "blocker", 6), ("PC-APP-01", "blocker", 5), ("PC-MATCH-01", "review", 4)],
+}
+_WEEKDAY_WEIGHT = [1.6, 1.3, 1.0, 1.0, 1.15, 0.45, 0.05]  # Monday … Sunday
+
+
+def seed_service_friction(engine: Engine, *, seed: int = 2027) -> int:
+    with Session(engine) as session:
+        if session.exec(select(func.count()).select_from(AuditEntry).where(AuditEntry.action == "demo.seed.services")).one() > 0:
+            return 0
+        rng = random.Random(seed)
+        now = datetime.now(timezone.utc)
+        days = [now - timedelta(days=d, hours=rng.uniform(0, 8)) for d in range(28)]
+        day_weights = [_WEEKDAY_WEIGHT[(d + timedelta(hours=5, minutes=30)).weekday()] for d in days]
+        count = 0
+        for district, volume in _DISTRICT_VOLUME.items():
+            for service, base in _SERVICE_BASE.items():
+                n = round(volume * {"nic": 0.6, "driving_licence": 0.5, "certificate_copy": 0.3, "police_clearance": 0.25}[service])
+                for _ in range(n):
+                    rule_id, outcome, _w = rng.choices(base, weights=[w for *_, w in base])[0]
+                    when = rng.choices(days, weights=day_weights)[0]
+                    session.add(FrictionEvent(service=service, blocker_type=outcome, rule_id=rule_id, district=district, created_at=when))
+                    count += 1
+        session.add(AuditEntry(actor="system", action="demo.seed.services", target="friction", detail=f"{count} synthetic friction events for other services"))
+        session.commit()
+        return count

@@ -1,6 +1,11 @@
 {
   "case_id": "case_02",
   "service": "passport",
+  "label": {
+    "en": "Name changed after marriage",
+    "si": "විවාහයෙන් පසු නම වෙනස් විය",
+    "ta": "திருமணத்திற்குப் பின் பெயர் மாற்றம்"
+  },
   "district": "Kandy",
   "language": "si",
   "answers": {
@@ -14,7 +19,11 @@
     "blocker": 1,
     "review": 1,
     "unknown": 0,
-    "blocker_rules": ["PP-DOC-07"],
-    "review_rules": ["PP-MATCH-01"]
+    "blocker_rules": [
+      "PP-DOC-07"
+    ],
+    "review_rules": [
+      "PP-MATCH-01"
+    ]
   }
 }

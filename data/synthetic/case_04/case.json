@@ -1,0 +1,25 @@
+{
+  "case_id": "case_04",
+  "service": "nic",
+  "district": "Kurunegala",
+  "language": "si",
+  "label": {
+    "en": "First NIC, age 16, photos not ready",
+    "si": "පළමු හැඳුනුම්පත, වයස 16, ඡායාරූප සූදානම් නැත",
+    "ta": "முதல் அடையாள அட்டை, வயது 16, புகைப்படங்கள் தயாரில்லை"
+  },
+  "answers": {
+    "age": 16,
+    "application_type": "first_time",
+    "photos_ready": false,
+    "fee_ready": true
+  },
+  "expected": {
+    "blocker_rules": [
+      "NIC-PHOTO-01"
+    ],
+    "review_rules": []
+  },
+  "split": "tune",
+  "category": "nic"
+}

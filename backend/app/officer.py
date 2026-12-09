@@ -17,13 +17,16 @@ from sqlmodel import Session, select
 from agents.policy_agent import (
     analyze_conflict,
     case_documents,
+    case_label,
     cases_for_rule,
     conflict_pairs,
     evaluate_case,
     load_passages,
     sample_case,
 )
-from app.checks import SAMPLE_LABELS
+from tools.forecast import forecast
+from tools.services import load_services
+from tools.source_watcher import reset_watch, run_watch, watch_status
 from app.db import get_engine
 from app.gemini import GeminiNotConfigured
 from app.users import require_role
@@ -166,6 +169,7 @@ def _conflict_view(c: Conflict, rules: dict[str, Rule], detail: bool = False) ->
         out["analysis"] = c.analysis
         out["trace"] = c.trace
         out["review_note"] = c.review_note
+        out["notice"] = c.notice
         out["rule"] = rule.model_dump(mode="json") if rule else None
         out["passages"] = []
         for pid in (c.passage_a, c.passage_b):
@@ -173,7 +177,7 @@ def _conflict_view(c: Conflict, rules: dict[str, Rule], detail: bool = False) ->
             if p:
                 src = sources.get(p.source_id)
                 out["passages"].append(p.model_dump() | {"source": src.model_dump() if src else None})
-        out["cases"] = [{"id": cid, "label": SAMPLE_LABELS.get(cid, cid)} for cid in (cases_for_rule(rule) if rule else [])]
+        out["cases"] = [{"id": cid, "label": case_label(cid)} for cid in (cases_for_rule(rule) if rule else [])]
     return out
 
 
@@ -292,6 +296,41 @@ def review_conflict(conflict_id: str, body: ReviewIn, profile: UserProfile = Dep
     return _conflict_view(c, _rules_by_id(), detail=True)
 
 
+@router.post("/conflicts/{conflict_id}/notice")
+async def draft_public_notice(conflict_id: str, profile: UserProfile = Depends(officer)) -> dict[str, Any]:
+    """Draft a public notice in English, Sinhala and Tamil for an approved change. The officer reviews it."""
+    from agents.notice_agent import draft_notice
+
+    engine = get_engine()
+    with Session(engine) as session:
+        c = _get_conflict(session, conflict_id)
+    if c.status != "approved" or not c.applied_version:
+        raise HTTPException(409, "Approve the change before drafting a notice.")
+    history = {v.version: Rule.model_validate(v.data) for v in rule_history(engine, c.rule_id)}
+    after, before = history.get(c.applied_version), history.get(c.applied_version - 1)
+    if not after or not before:
+        raise HTTPException(404, "The rule versions for this change are missing.")
+    passage = next((p for p in load_passages() if p.id == c.passage_b), None)
+    src = load_sources().get(passage.source_id) if passage else None
+    try:
+        notice, usage = await draft_notice(
+            _service_name(after.service), before, after, passage.model_dump() if passage else {}, src.title if src else ""
+        )
+    except GeminiNotConfigured as exc:
+        raise HTTPException(503, "The AI service isn't set up on this server.") from exc
+    except Exception as exc:
+        logger.exception("Couldn't draft a notice for %s", conflict_id)
+        raise HTTPException(503, "The AI service is busy. Try again in a minute.") from exc
+    with Session(engine) as session:
+        c = _get_conflict(session, conflict_id)
+        c.notice = notice.model_dump() | {"model": usage.model, "drafted_by": _actor(profile)}
+        session.add(c)
+        session.commit()
+        session.refresh(c)
+    audit(engine, _actor(profile), "notice.draft", c.rule_id, f"{c.id}: drafted EN/SI/TA public notice")
+    return c.notice
+
+
 # ---- Rules and audit --------------------------------------------------------------------
 
 
@@ -344,8 +383,9 @@ async def replay(body: ReplayIn, profile: UserProfile = Depends(officer)) -> dic
     current_rules = active_rules(engine)
     titles = {r.id: r.title for r in current_rules}
     versions = {r.id: r.version for r in current_rules}
-    before = evaluate_case(original_rules(engine), docs, answers)
-    after = evaluate_case(current_rules, docs, answers)
+    service = case.get("service", "passport")
+    before = evaluate_case(original_rules(engine), docs, answers, service)
+    after = evaluate_case(current_rules, docs, answers, service)
     audit(engine, _actor(profile), "case.replay", body.case_id, "Re-ran synthetic case against current rules")
 
     def view(checks):
@@ -353,7 +393,7 @@ async def replay(body: ReplayIn, profile: UserProfile = Depends(officer)) -> dic
 
     return {
         "case_id": body.case_id,
-        "label": SAMPLE_LABELS.get(body.case_id, body.case_id),
+        "label": case_label(body.case_id),
         "district": case.get("district"),
         "answers": answers,
         "before": view(before),
@@ -362,6 +402,11 @@ async def replay(body: ReplayIn, profile: UserProfile = Depends(officer)) -> dic
 
 
 # ---- Agent traces (timings only, no citizen content) ------------------------------------
+
+
+def _service_name(service_id: str) -> str:
+    svc = load_services().get(service_id)
+    return svc.name["en"] if svc else service_id.replace("_", " ").title()
 
 
 @router.get("/traces")
@@ -375,7 +420,7 @@ def list_traces(_: UserProfile = Depends(officer)) -> list[dict[str, Any]]:
             {
                 "id": c.id,
                 "kind": "preflight",
-                "label": f"Passport check · {c.district}",
+                "label": f"{_service_name(c.service)} check · {c.district}",
                 "created_at": c.created_at,
                 "language": c.language,
                 "steps": c.trace,
@@ -420,11 +465,45 @@ def list_traces(_: UserProfile = Depends(officer)) -> list[dict[str, Any]]:
 # ---- Demo -------------------------------------------------------------------------------
 
 
+# ---- Office load forecast and source watcher ---------------------------------------------
+
+
+@router.get("/forecast")
+def office_forecast(district: str = "Colombo", _: UserProfile = Depends(officer)) -> dict[str, Any]:
+    """Expected check volume for the next 7 days in one district, from anonymous check events."""
+    if district not in DISTRICTS:
+        raise HTTPException(400, "Unknown district.")
+    since = datetime.now(timezone.utc) - timedelta(days=35)
+    with Session(get_engine()) as session:
+        times = session.exec(
+            select(FrictionEvent.created_at).where(FrictionEvent.district == district, FrictionEvent.created_at >= since)
+        ).all()
+    result = forecast(times)
+    if result["basis_events"] < K_MIN:
+        # Too few events to say anything without risking re-identification.
+        return {"district": district, "suppressed": True, "k_min": K_MIN, "days": []}
+    return {"district": district, "suppressed": False, "k_min": K_MIN} | result
+
+
+@router.get("/watch")
+def read_watch(_: UserProfile = Depends(officer)) -> dict[str, Any]:
+    return watch_status(get_engine())
+
+
+@router.post("/watch/run")
+async def trigger_watch(live: bool = False, profile: UserProfile = Depends(officer)) -> dict[str, Any]:
+    """Check the circulars feed now (and department pages if live), comparing anything new."""
+    result = await run_watch(get_engine(), live=live, actor=_actor(profile))
+    audit(get_engine(), _actor(profile), "watch.run", "sources", f"{len(result['new_circulars'])} new circular(s); pages checked: {len(result['pages'])}")
+    return result
+
+
 @router.post("/demo/reset", status_code=status.HTTP_204_NO_CONTENT)
 def demo_reset(profile: UserProfile = Depends(officer)) -> None:
     """Put the Policy Mirror back to its starting state: original rules, no analyses."""
     engine = get_engine()
     reset_rules(engine)
+    reset_watch(engine)
     with Session(engine) as session:
         for c in session.exec(select(Conflict)).all():
             session.delete(c)

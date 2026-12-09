@@ -1,0 +1,97 @@
+[
+  {
+    "id": "CC-DOC-01",
+    "service": "certificate_copy",
+    "title": "Application for a certified copy",
+    "condition": "always",
+    "requirement_type": "document",
+    "required_docs": [
+      "certificate_request"
+    ],
+    "fields": [
+      "full_name"
+    ],
+    "source_id": "SRC-RGD-01",
+    "excerpt": "DRAFT: A request for a certified copy must name the person on the certificate and, where known, the registration number and division.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "divisional_secretariat",
+    "action": "Fill in the copy request with the name and registration details."
+  },
+  {
+    "id": "CC-DOC-02",
+    "service": "certificate_copy",
+    "title": "Your National Identity Card",
+    "condition": "always",
+    "requirement_type": "document",
+    "required_docs": [
+      "nic"
+    ],
+    "fields": [
+      "full_name"
+    ],
+    "source_id": "SRC-RGD-01",
+    "excerpt": "DRAFT: The applicant must show proof of identity.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "divisional_secretariat",
+    "action": "Bring your NIC.",
+    "related_service": "nic"
+  },
+  {
+    "id": "CC-REL-01",
+    "service": "certificate_copy",
+    "title": "Proof of relationship",
+    "condition": "own_certificate == false",
+    "requirement_type": "document",
+    "required_docs": [
+      "proof_of_relationship"
+    ],
+    "fields": [],
+    "source_id": "SRC-RGD-01",
+    "excerpt": "DRAFT: A copy for another person needs proof of how the applicant is related to them.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "divisional_secretariat",
+    "action": "Bring a document showing how you are related, such as your own birth certificate naming the parent."
+  },
+  {
+    "id": "CC-INFO-01",
+    "service": "certificate_copy",
+    "title": "Registration details",
+    "condition": "always",
+    "requirement_type": "answer",
+    "required_docs": [],
+    "fields": [
+      "registration_details_ready"
+    ],
+    "source_id": "SRC-RGD-01",
+    "excerpt": "DRAFT: Copies are found by registration number and division; without them the registrar must search the records.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "registrar",
+    "action": "Find the registration number and division on an old copy, or ask the registrar to search the records."
+  },
+  {
+    "id": "CC-FEE-01",
+    "service": "certificate_copy",
+    "title": "Copy fee",
+    "condition": "always",
+    "requirement_type": "fee",
+    "required_docs": [],
+    "fields": [
+      "fee_ready"
+    ],
+    "source_id": "SRC-RGD-01",
+    "excerpt": "DRAFT: A fee is charged for each certified copy.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "divisional_secretariat",
+    "action": "Have the copy fee ready."
+  }
+]

@@ -9,7 +9,9 @@ from app.gemini import embed as default_embed
 from schemas.models import ExtractedDocument, Rule, Source
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_RULES_PATH = REPO_ROOT / "data" / "rules" / "passport_rules.json"
+RULES_DIR = REPO_ROOT / "data" / "rules"
+# Every service's rules: one JSON file per service in data/rules. A department adds a service by adding a file.
+DEFAULT_RULES_PATH = RULES_DIR
 DEFAULT_SOURCES_PATH = REPO_ROOT / "data" / "sources" / "sources.json"
 DEFAULT_EMBEDDINGS_CACHE = REPO_ROOT / "data" / "rules" / ".embeddings.json"
 
@@ -171,8 +173,12 @@ def evaluate_condition(condition: str, answers: dict[str, Any]) -> bool:
 
 
 def load_rules(rules_path: Path = DEFAULT_RULES_PATH) -> list[Rule]:
-    raw = json.loads(rules_path.read_text(encoding="utf-8"))
-    return [Rule.model_validate(item) for item in raw]
+    """Rules from one file, or from every *_rules.json file in a folder."""
+    files = sorted(rules_path.glob("*_rules.json")) if rules_path.is_dir() else [rules_path]
+    rules: list[Rule] = []
+    for f in files:
+        rules.extend(Rule.model_validate(item) for item in json.loads(f.read_text(encoding="utf-8")))
+    return rules
 
 
 def load_sources(sources_path: Path = DEFAULT_SOURCES_PATH) -> dict[str, Source]:

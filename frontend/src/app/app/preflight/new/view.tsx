@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, FileText, FlaskConical, ShieldCheck, Upload, X } from "lucide-react";
+import { ServiceIcon } from "@/components/preflight/service-icon";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -13,13 +14,35 @@ import { Label } from "@/components/ui/label";
 import { api, DISTRICTS } from "@/lib/api";
 import { runCheck, type Answers, type SampleCase, type Stage, type Trace } from "@/lib/checks";
 import { useI18n } from "@/lib/i18n";
+import { pick, useServices, type Question, type Service } from "@/lib/services";
 import { cn } from "@/lib/utils";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp";
 const OK_EXT = /\.(pdf|jpe?g|png|webp)$/i;
 
-type Draft = Partial<Omit<Answers, "age">> & { age: string };
+/** Number answers are kept as typed text until the check starts. */
+type Draft = Record<string, string | boolean | undefined>;
+
+function numberOk(q: Question, raw: string | boolean | undefined) {
+  if (typeof raw !== "string" || raw.trim() === "") return false;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= (q.min ?? 0) && n <= (q.max ?? 10000);
+}
+
+function answered(q: Question, raw: string | boolean | undefined) {
+  return q.type === "number" ? numberOk(q, raw) : raw !== undefined;
+}
+
+function toAnswers(service: Service, draft: Draft): Answers {
+  const out: Answers = {};
+  for (const q of service.questions) {
+    const v = draft[q.id];
+    if (v === undefined) continue;
+    out[q.id] = q.type === "number" ? Number(v) : v;
+  }
+  return out;
+}
 
 export default function NewCheckPage() {
   const { t, lang } = useI18n();
@@ -27,8 +50,13 @@ export default function NewCheckPage() {
   const router = useRouter();
   const reduce = useReducedMotion();
 
+  const { services, failed: servicesFailed } = useServices();
+  // ?service=nic picks a service straight away (links from Home and from related rules).
+  // This page only renders in the browser, after sign-in, so reading the URL here is safe.
+  const [serviceId, setServiceId] = useState<string | null>(() => new URLSearchParams(window.location.search).get("service"));
+  const service = services?.find((s) => s.id === serviceId) ?? null;
   const [step, setStep] = useState<0 | 1 | 2>(0);
-  const [draft, setDraft] = useState<Draft>({ age: "" });
+  const [draft, setDraft] = useState<Draft>({});
   const [district, setDistrict] = useState(profile?.district ?? "Colombo");
   const [files, setFiles] = useState<File[]>([]);
   const [sample, setSample] = useState<SampleCase | null>(null);
@@ -38,26 +66,33 @@ export default function NewCheckPage() {
   const [runError, setRunError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
 
+  useEffect(() => () => abort.current?.abort(), []);
+
   useEffect(() => {
-    api<SampleCase[]>("/checks/samples").then(setSamples).catch(() => setSamples([]));
-    return () => abort.current?.abort();
-  }, []);
+    if (!serviceId) return;
+    api<SampleCase[]>(`/checks/samples?service=${encodeURIComponent(serviceId)}`)
+      .then(setSamples)
+      .catch(() => setSamples([]));
+  }, [serviceId]);
+
+  function chooseService(id: string | null) {
+    setServiceId(id);
+    setDraft({});
+    setSample(null);
+    setFiles([]);
+    setSamples([]);
+    setStep(0);
+    router.replace(id ? `/app/preflight/new?service=${id}` : "/app/preflight/new", { scroll: false });
+  }
 
   // Each step starts at the top of the page.
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   }, [step, reduce]);
 
-  const age = Number(draft.age);
-  const ageValid = draft.age.trim() !== "" && Number.isInteger(age) && age >= 0 && age <= 120;
-  const aboutComplete =
-    ageValid &&
-    draft.application_type !== undefined &&
-    draft.name_changed !== undefined &&
-    draft.fee_ready !== undefined &&
-    draft.appointment_booked !== undefined;
+  const aboutComplete = !!service && service.questions.every((q) => answered(q, draft[q.id]));
 
-  function set<K extends keyof Draft>(key: K, value: Draft[K]) {
+  function set(key: string, value: string | boolean) {
     setDraft((d) => ({ ...d, [key]: value }));
     setFormError(null);
     if (sample) setSample(null); // edited answers no longer match the sample
@@ -66,7 +101,7 @@ export default function NewCheckPage() {
   function pickSample(s: SampleCase) {
     setSample(s);
     setFiles([]);
-    setDraft({ ...s.answers, age: String(s.answers.age) });
+    setDraft(Object.fromEntries(Object.entries(s.answers).map(([k, v]) => [k, typeof v === "number" ? String(v) : v])));
     setDistrict(s.district);
     setFormError(null);
   }
@@ -82,7 +117,7 @@ export default function NewCheckPage() {
   }
 
   async function start() {
-    if (!aboutComplete) return;
+    if (!aboutComplete || !service) return;
     if (!sample && files.length === 0) {
       setFormError(t("pf.needDocs"));
       return;
@@ -95,7 +130,8 @@ export default function NewCheckPage() {
     try {
       await runCheck(
         {
-          answers: { ...(draft as Omit<Answers, "age">), age },
+          service: service.id,
+          answers: toAnswers(service, draft),
           district,
           language: lang,
           files,
@@ -124,8 +160,30 @@ export default function NewCheckPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-3xl font-semibold">{t("pf.title")}</h1>
-      <p className="mt-1 text-muted-foreground">{t("pf.sub")}</p>
+      {!service ? (
+        <ServicePicker services={services} failed={servicesFailed} onPick={chooseService} />
+      ) : (
+        <>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-brand-container text-brand">
+            <ServiceIcon name={service.icon} className="size-5" />
+          </span>
+          <div>
+            <h1 className="text-3xl font-semibold">{pick(service.name, lang)}</h1>
+            <p className="text-sm text-muted-foreground">{service.department}</p>
+          </div>
+        </div>
+        {step < 2 && (
+          <Button variant="ghost" size="sm" onClick={() => chooseService(null)}>
+            {t("svc.change")}
+          </Button>
+        )}
+      </div>
+      <p className="mt-3 text-muted-foreground">{t("pf.sub")}</p>
+      {service.status === "draft" && (
+        <p className="mt-3 rounded-xl border border-ai/40 bg-review-container/40 px-4 py-2.5 text-sm text-review-on">{t("svc.draftNote")}</p>
+      )}
 
       <ol className="mt-8 flex items-center gap-2" aria-label="Progress">
         {steps.map((label, i) => (
@@ -156,63 +214,9 @@ export default function NewCheckPage() {
                 if (aboutComplete) setStep(1);
               }}
             >
-              <div>
-                <Label htmlFor="age" className="text-[0.95rem] text-ink">
-                  {t("pf.age")}
-                </Label>
-                <p className="mt-0.5 text-sm text-muted-foreground">{t("pf.ageHint")}</p>
-                <Input
-                  id="age"
-                  inputMode="numeric"
-                  value={draft.age}
-                  onChange={(e) => set("age", e.target.value.replace(/[^0-9]/g, "").slice(0, 3))}
-                  aria-invalid={draft.age !== "" && !ageValid}
-                  className="mt-3 h-12 max-w-32 rounded-xl text-base"
-                />
-                {draft.age !== "" && !ageValid && <p className="mt-1 text-sm text-danger">{t("pf.ageError")}</p>}
-              </div>
-
-              <ChoiceGroup
-                name="type"
-                legend={t("pf.type")}
-                value={draft.application_type}
-                onChange={(v) => set("application_type", v)}
-                options={[
-                  { value: "first_time", label: t("pf.first") },
-                  { value: "renewal", label: t("pf.renewal") },
-                ]}
-              />
-              <ChoiceGroup
-                name="name"
-                legend={t("pf.nameChanged")}
-                hint={t("pf.nameChangedHint")}
-                value={draft.name_changed}
-                onChange={(v) => set("name_changed", v)}
-                options={[
-                  { value: true, label: t("common.yes") },
-                  { value: false, label: t("common.no") },
-                ]}
-              />
-              <ChoiceGroup
-                name="fee"
-                legend={t("pf.fee")}
-                value={draft.fee_ready}
-                onChange={(v) => set("fee_ready", v)}
-                options={[
-                  { value: true, label: t("common.yes") },
-                  { value: false, label: t("common.no") },
-                ]}
-              />
-              <ChoiceGroup
-                name="appt"
-                legend={t("pf.appt")}
-                value={draft.appointment_booked}
-                onChange={(v) => set("appointment_booked", v)}
-                options={[
-                  { value: true, label: t("common.yes") },
-                  { value: false, label: t("common.no") },
-                ]}
-              />
+              {service.questions.map((q) => (
+                <QuestionField key={q.id} q={q} value={draft[q.id]} onChange={(v) => set(q.id, v)} />
+              ))}
 
               <div>
                 <Label htmlFor="district" className="text-[0.95rem] text-ink">
@@ -248,7 +252,7 @@ export default function NewCheckPage() {
                 <div className="rounded-2xl border border-ai/40 bg-review-container/40 p-5">
                   <p className="flex items-center gap-2 font-medium text-ink">
                     <FlaskConical className="size-4 text-review-on" aria-hidden />
-                    {t("pf.sampleUsing")}: {t(`sample.${sample.id}` as "sample.case_01")}
+                    {t("pf.sampleUsing")}: {sample.labels[lang] ?? sample.label}
                   </p>
                   <ul className="mt-3 flex flex-wrap gap-2">
                     {sample.files.map((f) => (
@@ -311,7 +315,7 @@ export default function NewCheckPage() {
                         onClick={() => pickSample(s)}
                         className="rounded-xl border bg-card p-3 text-left text-sm transition-colors hover:border-brand/50 hover:bg-brand-container/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                       >
-                        <span className="font-medium text-ink">{t(`sample.${s.id}` as "sample.case_01")}</span>
+                        <span className="font-medium text-ink">{s.labels[lang] ?? s.label}</span>
                         <span className="mt-1 block text-xs text-muted-foreground">
                           {s.district} · {s.files.length} files
                         </span>
@@ -367,6 +371,111 @@ export default function NewCheckPage() {
           )}
         </AnimatePresence>
       </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function QuestionField({ q, value, onChange }: { q: Question; value: string | boolean | undefined; onChange: (v: string | boolean) => void }) {
+  const { t, lang } = useI18n();
+  if (q.type === "number") {
+    const bad = typeof value === "string" && value !== "" && !numberOk(q, value);
+    return (
+      <div>
+        <Label htmlFor={`q-${q.id}`} className="text-[0.95rem] text-ink">
+          {pick(q.label, lang)}
+        </Label>
+        {q.hint && <p className="mt-0.5 text-sm text-muted-foreground">{pick(q.hint, lang)}</p>}
+        <Input
+          id={`q-${q.id}`}
+          inputMode="numeric"
+          value={typeof value === "string" ? value : ""}
+          onChange={(e) => onChange(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))}
+          aria-invalid={bad}
+          aria-describedby={bad ? `q-${q.id}-err` : undefined}
+          className="mt-3 h-12 max-w-32 rounded-xl text-base"
+        />
+        {bad && (
+          <p id={`q-${q.id}-err`} className="mt-1 text-sm text-danger">
+            {t("pf.numberError")} ({q.min ?? 0}–{q.max ?? 10000})
+          </p>
+        )}
+      </div>
+    );
+  }
+  const options =
+    q.type === "bool"
+      ? [
+          { value: true as string | boolean, label: t("common.yes") },
+          { value: false as string | boolean, label: t("common.no") },
+        ]
+      : q.options.map((o) => ({ value: o.value as string | boolean, label: pick(o.label, lang) }));
+  return (
+    <ChoiceGroup
+      name={q.id}
+      legend={pick(q.label, lang)}
+      hint={q.hint ? pick(q.hint, lang) : undefined}
+      value={value}
+      onChange={onChange}
+      options={options}
+    />
+  );
+}
+
+function ServicePicker({
+  services,
+  failed,
+  onPick,
+}: {
+  services: Service[] | null;
+  failed: boolean;
+  onPick: (id: string) => void;
+}) {
+  const { t, lang } = useI18n();
+  return (
+    <div>
+      <h1 className="text-3xl font-semibold">{t("svc.choose")}</h1>
+      <p className="mt-1 text-muted-foreground">{t("svc.chooseSub")}</p>
+      {failed ? (
+        <p role="alert" className="mt-8 rounded-2xl border bg-card px-6 py-8 text-center text-danger">
+          {t("svc.unavailable")}
+        </p>
+      ) : !services ? (
+        <div className="mt-8 grid gap-3 sm:grid-cols-2" aria-label={t("common.loading")}>
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-28 animate-pulse rounded-2xl bg-muted" />
+          ))}
+        </div>
+      ) : (
+        <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+          {services.map((s) => (
+            <li key={s.id}>
+              <button
+                type="button"
+                onClick={() => onPick(s.id)}
+                className="flex h-full w-full items-start gap-4 rounded-2xl border bg-card p-5 text-left transition-colors hover:border-brand/50 hover:bg-brand-container/30 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-container text-brand">
+                  <ServiceIcon name={s.icon} className="size-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-center gap-2 font-semibold text-ink">
+                    {pick(s.name, lang)}
+                    {s.status === "draft" && (
+                      <span className="rounded-full bg-review-container px-2 py-0.5 text-xs font-medium text-review-on">{t("svc.draft")}</span>
+                    )}
+                  </span>
+                  <span className="mt-1 block text-sm text-muted-foreground">{pick(s.summary, lang)}</span>
+                  <span className="mt-2 block text-xs text-muted-foreground">
+                    {s.department} · {s.rule_count} {t("svc.rules")}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

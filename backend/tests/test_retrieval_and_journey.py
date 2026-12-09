@@ -34,7 +34,12 @@ def test_safe_condition_evaluator() -> None:
 def test_seed_rules_and_sources_integrity() -> None:
     rules = load_rules()
     sources = load_sources()
-    assert len(rules) == 12
+    by_service: dict[str, int] = {}
+    for rule in rules:
+        by_service[rule.service] = by_service.get(rule.service, 0) + 1
+    assert by_service["passport"] == 12
+    assert set(by_service) == {"passport", "nic", "driving_licence", "certificate_copy", "police_clearance"}
+    assert len({r.id for r in rules}) == len(rules)
     for rule in rules:
         assert rule.status == "draft"
         assert rule.source_id in sources
@@ -51,7 +56,7 @@ def test_seed_rules_and_sources_integrity() -> None:
 
 
 def test_embedding_cache_and_retrieval(tmp_path: Path) -> None:
-    rules = load_rules()[:3]
+    rules = [r for r in load_rules() if r.service == "passport"][:3]
     cache_file = tmp_path / ".embeddings.json"
     calls = 0
 

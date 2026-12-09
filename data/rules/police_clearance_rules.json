@@ -1,0 +1,125 @@
+[
+  {
+    "id": "PC-APP-01",
+    "service": "police_clearance",
+    "title": "Online application submitted",
+    "condition": "always",
+    "requirement_type": "answer",
+    "required_docs": [],
+    "fields": [
+      "application_submitted"
+    ],
+    "source_id": "SRC-POL-01",
+    "excerpt": "DRAFT: Police clearance certificates are applied for online.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "online",
+    "action": "Submit the online application and note the reference number."
+  },
+  {
+    "id": "PC-DOC-01",
+    "service": "police_clearance",
+    "title": "National Identity Card",
+    "condition": "always",
+    "requirement_type": "document",
+    "required_docs": [
+      "nic"
+    ],
+    "fields": [
+      "full_name",
+      "nic_number"
+    ],
+    "source_id": "SRC-POL-01",
+    "excerpt": "DRAFT: A copy of the applicant's National Identity Card is required.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "online",
+    "action": "Upload a clear copy of your NIC.",
+    "related_service": "nic"
+  },
+  {
+    "id": "PC-DOC-02",
+    "service": "police_clearance",
+    "title": "Passport",
+    "condition": "always",
+    "requirement_type": "document",
+    "required_docs": [
+      "old_passport"
+    ],
+    "fields": [
+      "full_name",
+      "passport_number"
+    ],
+    "source_id": "SRC-POL-01",
+    "excerpt": "DRAFT: A copy of the applicant's passport is required.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "online",
+    "action": "Upload a copy of your passport's photo page.",
+    "related_service": "passport"
+  },
+  {
+    "id": "PC-DOC-03",
+    "service": "police_clearance",
+    "title": "Grama Niladhari residence certificate",
+    "condition": "always",
+    "requirement_type": "document",
+    "required_docs": [
+      "gn_certificate"
+    ],
+    "fields": [
+      "full_name",
+      "address"
+    ],
+    "source_id": "SRC-POL-01",
+    "excerpt": "DRAFT: A certificate of residence from the Grama Niladhari is required.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "grama_niladhari",
+    "action": "Get a residence certificate from your Grama Niladhari."
+  },
+  {
+    "id": "PC-MATCH-01",
+    "service": "police_clearance",
+    "title": "Name matches across documents",
+    "condition": "always",
+    "requirement_type": "field_match",
+    "required_docs": [
+      "nic",
+      "old_passport",
+      "gn_certificate"
+    ],
+    "fields": [
+      "full_name"
+    ],
+    "source_id": "SRC-POL-01",
+    "excerpt": "DRAFT: The name must match on the NIC, passport and residence certificate.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "police_station",
+    "action": "Check that your name is the same on your NIC, passport and residence certificate."
+  },
+  {
+    "id": "PC-FEE-01",
+    "service": "police_clearance",
+    "title": "Clearance fee paid",
+    "condition": "always",
+    "requirement_type": "fee",
+    "required_docs": [],
+    "fields": [
+      "fee_ready"
+    ],
+    "source_id": "SRC-POL-01",
+    "excerpt": "DRAFT: The fee is paid when applying.",
+    "status": "draft",
+    "version": 1,
+    "prerequisites": [],
+    "office_type": "online",
+    "action": "Pay the fee online."
+  }
+]

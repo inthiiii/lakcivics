@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, CornerUpLeft, ExternalLink, Loader2, Pencil, Play, Sparkles, TriangleAlert, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, CornerUpLeft, ExternalLink, Loader2, Megaphone, Pencil, Play, Sparkles, TriangleAlert, X } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
-import { DOC_TYPES, OFFICE_TYPES, type ConflictDetail, type ProposedChange, type Replay, type RuleData } from "@/lib/officer";
+import { DOC_TYPES, OFFICE_TYPES, type ConflictDetail, type PublicNotice, type ProposedChange, type Replay, type RuleData } from "@/lib/officer";
 import { cn } from "@/lib/utils";
 
 const FIELDS: (keyof ProposedChange)[] = ["title", "condition", "required_docs", "fields", "office_type", "excerpt", "action"];
@@ -118,6 +118,8 @@ export default function ConflictPage() {
       </section>
 
       {c.rule && <Decision conflict={c} rule={c.rule} onChange={setC} />}
+
+      {c.status === "approved" && <NoticePanel conflict={c} onChange={setC} />}
 
       {c.cases.length > 0 && <Impact cases={c.cases} ruleId={c.rule_id} />}
     </div>
@@ -436,6 +438,79 @@ function Impact({ cases, ruleId }: { cases: { id: string; label: string }[]; rul
           );
         })}
       </div>
+    </section>
+  );
+}
+
+/** After approval: Gemini drafts a citizen notice in all three languages for the officer to review and copy. */
+function NoticePanel({ conflict, onChange }: { conflict: ConflictDetail; onChange: (c: ConflictDetail) => void }) {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState<"en" | "si" | "ta">("en");
+  const notice = conflict.notice;
+
+  async function draft() {
+    setBusy(true);
+    try {
+      const n = await api<PublicNotice>(`/officer/conflicts/${conflict.id}/notice`, { method: "POST" });
+      onChange({ ...conflict, notice: n });
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function copy() {
+    if (!notice) return;
+    const n = notice[tab];
+    await navigator.clipboard.writeText(`${n.title}\n\n${n.body}`);
+    toast.success(t("pn.copied"));
+  }
+
+  return (
+    <section className="rounded-3xl border bg-card p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-xl font-semibold">
+          <Megaphone className="size-5 text-brand" aria-hidden />
+          {t("pn.title")}
+        </h2>
+        <Button variant={notice ? "outline" : "default"} onClick={draft} disabled={busy}>
+          {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Sparkles aria-hidden />}
+          {notice ? t("pn.redraft") : t("pn.draft")}
+        </Button>
+      </div>
+      <p className="mt-1 text-sm text-muted-foreground">{t("pn.sub")}</p>
+      {notice && (
+        <div className="mt-4">
+          <div role="tablist" aria-label={t("pn.title")} className="inline-flex rounded-full bg-muted p-1">
+            {(["en", "si", "ta"] as const).map((l) => (
+              <button
+                key={l}
+                role="tab"
+                aria-selected={tab === l}
+                onClick={() => setTab(l)}
+                className={cn("rounded-full px-4 py-1.5 text-sm", tab === l ? "bg-card font-medium text-ink shadow-sm" : "text-muted-foreground")}
+              >
+                {l === "en" ? "English" : l === "si" ? "සිංහල" : "தமிழ்"}
+              </button>
+            ))}
+          </div>
+          <article lang={tab} className="mt-4 rounded-2xl border bg-surface p-5">
+            <h3 className="text-lg font-semibold text-ink">{notice[tab].title}</h3>
+            <p className="mt-2 whitespace-pre-line text-ink">{notice[tab].body}</p>
+          </article>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">
+              {t("pn.review")} · {modelLabel(notice.model ?? null)}
+            </p>
+            <Button variant="ghost" size="sm" onClick={copy}>
+              <Copy aria-hidden />
+              {t("pn.copy")}
+            </Button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

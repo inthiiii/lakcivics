@@ -1,0 +1,12 @@
+[
+  {
+    "id": "CIRC-DMT-2026-11",
+    "rule_id": "DL-DOC-02",
+    "source_id": "SRC-DMT-02",
+    "title": "SYNTHETIC circular: driving licence medical certificates",
+    "url": "https://dmt.gov.lk",
+    "published_at": "2026-11-15",
+    "scope": "Medical certificates for all new and renewed driving licences",
+    "text": "SYNTHETIC DEMO TEXT. With effect from 1 December 2026, the medical certificate for a driving licence must be issued by the National Transport Medical Institute or one of its district units. Certificates issued by private medical centres will no longer be accepted. A certificate is valid for six months from the date of issue."
+  }
+]

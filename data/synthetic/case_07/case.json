@@ -1,0 +1,21 @@
+{
+  "case_id": "case_07",
+  "service": "police_clearance",
+  "district": "Colombo",
+  "language": "en",
+  "label": {
+    "en": "Clearance for work abroad, all ready",
+    "si": "විදේශ රැකියාවට නිෂ්කාශනය, සියල්ල සූදානම්",
+    "ta": "வெளிநாட்டு வேலைக்கான அனுமதி, அனைத்தும் தயார்"
+  },
+  "answers": {
+    "application_submitted": true,
+    "fee_ready": true
+  },
+  "expected": {
+    "blocker_rules": [],
+    "review_rules": []
+  },
+  "split": "tune",
+  "category": "police_clearance"
+}

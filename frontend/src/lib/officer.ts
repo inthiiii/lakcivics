@@ -24,6 +24,7 @@ export type Summary = {
 
 export type RuleData = {
   id: string;
+  service: string;
   title: string;
   condition: string;
   requirement_type: string;
@@ -67,6 +68,8 @@ export type Passage = {
   source: { id: string; title: string; url: string; publisher: string; published_date: string } | null;
 };
 
+export type NoticeText = { title: string; body: string };
+export type PublicNotice = { en: NoticeText; si: NoticeText; ta: NoticeText; model?: string; drafted_by?: string };
 export type ConflictDetail = ConflictSummary & {
   analysis: {
     has_conflict: boolean;
@@ -82,6 +85,7 @@ export type ConflictDetail = ConflictSummary & {
   };
   trace: { model?: string; latency_ms?: number; input_tokens?: number; output_tokens?: number };
   review_note: string;
+  notice: PublicNotice | null;
   rule: RuleData | null;
   passages: Passage[];
   cases: { id: string; label: string }[];
@@ -113,8 +117,32 @@ export type TraceRun = {
   errors: number;
 };
 
-export const DOC_TYPES = ["birth_certificate", "nic", "passport_application", "old_passport", "parent_consent", "marriage_certificate", "other"];
-export const OFFICE_TYPES: OfficeType[] = ["grama_niladhari", "divisional_secretariat", "registrar", "passport_office", "online"];
+export const DOC_TYPES = [
+  "birth_certificate",
+  "nic",
+  "passport_application",
+  "old_passport",
+  "nic_application",
+  "driving_licence_application",
+  "old_driving_licence",
+  "medical_certificate",
+  "certificate_request",
+  "gn_certificate",
+  "parent_consent",
+  "marriage_certificate",
+  "proof_of_relationship",
+  "police_report",
+];
+export const OFFICE_TYPES: OfficeType[] = [
+  "grama_niladhari",
+  "divisional_secretariat",
+  "registrar",
+  "passport_office",
+  "dmt_office",
+  "medical_centre",
+  "police_station",
+  "online",
+];
 
 /** Format a timestamp from the API (stored as UTC, sometimes without a zone suffix). */
 export function parseUtc(s: string): Date {
