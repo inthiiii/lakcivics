@@ -258,12 +258,12 @@ def check_document_rule(rule: Rule, documents: list[ExtractedDocument]) -> Check
                 evidence=evidence,
             )
 
-    return CheckResult(
-        rule_id=rule.id,
-        result="ready",
-        reason=f"Required document(s) present and readable ({', '.join(rule.required_docs)}).",
-        evidence=evidence,
+    reason = (
+        f"Required document(s) present and readable ({', '.join(rule.required_docs)})."
+        if rule.required_docs
+        else "No document to bring for this rule. Follow the step in person at the office."
     )
+    return CheckResult(rule_id=rule.id, result="ready", reason=reason, evidence=evidence)
 
 
 def check_field_match_rule(rule: Rule, documents: list[ExtractedDocument]) -> CheckResult:

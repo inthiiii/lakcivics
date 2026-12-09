@@ -30,6 +30,9 @@ Rules for your answer:
 - How the rules engine works: it checks that each document in required_docs was uploaded, and that each name in
   fields can be read from those documents. Anything done in person at the office (signing, attending) cannot be
   checked from documents: never put it in required_docs or fields; say it in action instead.
+  If the newer passage says a document is no longer needed, set required_docs to the full current list
+  without it (use [] when none remain) and set fields to [] or to the fields of the remaining documents.
+  Changing only office_type is not enough in that case: the engine would still ask for the document.
   required_docs may only use these document types: {docs}.
   A condition uses answers: age (number), application_type ('first_time' or 'renewal'), name_changed,
   fee_ready, appointment_booked (true/false), e.g. "age < 16".

@@ -67,8 +67,14 @@ class ProposedChange(BaseModel):
 
     title: str | None = None
     condition: str | None = None
-    required_docs: list[str] | None = None
-    fields: list[str] | None = None
+    required_docs: list[str] | None = Field(
+        default=None,
+        description="The complete new list of documents. Use [] when no document is needed any more. null keeps the current list.",
+    )
+    fields: list[str] | None = Field(
+        default=None,
+        description="The complete new list of fields to read from documents. Use [] when none remain. null keeps the current list.",
+    )
     excerpt: str | None = None
     action: str | None = None
     office_type: OfficeType | None = None

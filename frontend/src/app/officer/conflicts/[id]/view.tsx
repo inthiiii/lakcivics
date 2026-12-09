@@ -212,7 +212,7 @@ function Decision({ conflict, rule, onChange }: { conflict: ConflictDetail; rule
     <section className="rounded-3xl border bg-card p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">{t("pm.change")}</h2>
-        {decidable && (suggested || editing) && (
+        {decidable && (
           <Button variant="outline" size="sm" onClick={() => setEditing((e) => !e)}>
             <Pencil aria-hidden />
             {t("pm.edit")}
@@ -220,7 +220,7 @@ function Decision({ conflict, rule, onChange }: { conflict: ConflictDetail; rule
         )}
       </div>
 
-      {changed.length === 0 && !editing ? (
+      {!decidable ? null : changed.length === 0 && !editing ? (
         <p className="mt-3 text-muted-foreground">{t("pm.noChange")}</p>
       ) : (
         <div className="mt-4 overflow-x-auto">
