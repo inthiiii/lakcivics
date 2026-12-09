@@ -14,6 +14,10 @@ from app.config import get_settings
 from app.db import get_engine, record_friction_events
 from app.gemini import GeminiNotConfigured, get_client
 from app.checks import router as checks_router
+from app.family import router as family_router
+from app.gemini import replay_mode
+from app.officer_insights import router as insights_router
+from app.public import router as public_router, v1 as public_v1
 from app.officer import router as officer_router
 from app.uploads import read_uploads, temp_files
 from app.users import router as users_router
@@ -41,7 +45,9 @@ async def lifespan(_: FastAPI):
     engine = get_engine()
     seed_rules(engine)
     if settings.demo_seed:
-        seeded = seed_friction(engine) + seed_service_friction(engine)
+        from tools.demo_seed import seed_feedback
+
+        seeded = seed_friction(engine) + seed_service_friction(engine) + seed_feedback(engine)
         if seeded:
             logger.info("Seeded %d synthetic friction events for the demo", seeded)
 
@@ -63,6 +69,10 @@ app = FastAPI(title="LakCivics API", version="0.1.0", lifespan=lifespan)
 app.include_router(users_router)
 app.include_router(checks_router)
 app.include_router(officer_router)
+app.include_router(insights_router)
+app.include_router(family_router)
+app.include_router(public_router)
+app.include_router(public_v1)
 
 app.add_middleware(
     CORSMiddleware,
@@ -79,7 +89,8 @@ async def add_security_headers(request: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Cache-Control"] = "no-store"
-    response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+    if request.url.path not in ("/docs", "/redoc"):  # the API docs page loads Swagger UI from a CDN
+        response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     return response
 
@@ -104,7 +115,7 @@ def offices() -> dict:
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "gemini_configured": bool(settings.gemini_api_key)}
+    return {"status": "ok", "gemini_configured": bool(settings.gemini_api_key), "ai_replay": replay_mode()}
 
 
 class PingResult(BaseModel):

@@ -4,6 +4,8 @@ import { AlertOctagon, ArrowRight, Eye, GitCompareArrows, Info, MapPinned } from
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { FeedbackPanel } from "@/components/officer/feedback-panel";
+import { ImpactPanel } from "@/components/officer/impact-panel";
 import { LoadForecast } from "@/components/officer/load-forecast";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -71,6 +73,8 @@ export default function OfficerDashboard() {
         })}
       </div>
 
+      <ImpactPanel />
+
       <div className="grid gap-6 lg:grid-cols-5">
         <section className="lg:col-span-3">
           <h2 className="text-lg font-semibold">{t("of.map")}</h2>
@@ -115,6 +119,8 @@ export default function OfficerDashboard() {
           </Link>
         </section>
       </div>
+
+      <FeedbackPanel />
 
       <LoadForecast />
 

@@ -24,8 +24,9 @@ function running(done: Set<Stage>): Set<Stage> {
   return new Set(next ? [next] : []);
 }
 
-export function modelLabel(model: string | null | undefined) {
+export function modelLabel(model: string | null | undefined): string {
   if (!model) return "Rules engine";
+  if (model.endsWith(" · replay")) return `${modelLabel(model.slice(0, -9))} · replay`;
   if (model.startsWith("ollama:")) return `${model.slice(7).replace(/^gemma/, "Gemma ").split(":")[0]} (local)`;
   const gemma = model.match(/^gemma-(\d+)-(\d+b)/);
   if (gemma) return `Gemma ${gemma[1]} ${gemma[2].toUpperCase()}`;

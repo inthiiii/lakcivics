@@ -1,18 +1,22 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ChevronDown, Cpu, Globe, History, MapPin, Printer, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Clock, Cpu, FileSignature, Globe, History, MapPin, Printer, RotateCcw, Trash2, UserRound } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { AskReport } from "@/components/preflight/ask-report";
+import { EstimateCard } from "@/components/preflight/estimate-card";
+import { FeedbackCard } from "@/components/preflight/feedback-card";
+import { Closures, formatDay, formatHours } from "@/components/preflight/office-hours";
 import { ReadAloud } from "@/components/preflight/read-aloud";
 import { modelLabel } from "@/components/preflight/run-progress";
 import { ServiceIcon } from "@/components/preflight/service-icon";
 import { OUTCOME_STYLE, ReadinessRing, StatusChip } from "@/components/preflight/status";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { api } from "@/lib/api";
-import type { CheckDetail, Outcome } from "@/lib/checks";
+import { loadForm, type CheckDetail, type Outcome } from "@/lib/checks";
 import { useI18n } from "@/lib/i18n";
 import { pick, useServices } from "@/lib/services";
 import { cn } from "@/lib/utils";
@@ -36,10 +40,14 @@ export default function ReportPage() {
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState<number | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [hasForm, setHasForm] = useState(false);
 
   useEffect(() => {
     api<CheckDetail>(`/checks/${id}`)
-      .then(setCheck)
+      .then((c) => {
+        setCheck(c);
+        setHasForm(loadForm(id) !== null);
+      })
       .catch((e: Error) => setError(e.message));
   }, [id]);
 
@@ -75,6 +83,7 @@ export default function ReportPage() {
   const service = services?.find((s) => s.id === check.service);
   const serviceName = service ? pick(service.name, lang) : t("pf.title");
   const serviceById = new Map((services ?? []).map((s) => [s.id, s]));
+  const visitByOrder = new Map((check.visit?.stops ?? []).map((v) => [v.order, v]));
   const officeName = (step: (typeof report.journey)[number]) =>
     step.office_type === "online" ? t("rp.online") : (stopByOrder.get(step.order)?.name ?? t(`office.${step.office_type}`));
   const spoken = [
@@ -91,6 +100,12 @@ export default function ReportPage() {
           {t("cl.title")}
         </Link>
         <div className="flex flex-wrap gap-2">
+          {hasForm && (
+            <Link href={`/app/checks/${id}/form`} className={buttonVariants({ variant: "outline" })}>
+              <FileSignature aria-hidden />
+              {t("form.cta")}
+            </Link>
+          )}
           <ReadAloud text={spoken} lang={check.language} />
           <Button variant="outline" onClick={() => window.print()}>
             <Printer aria-hidden />
@@ -136,6 +151,12 @@ export default function ReportPage() {
             <p className="flex items-center gap-1.5 text-sm text-[#B9C8DE]">
               <ServiceIcon name={service?.icon ?? "file"} className="size-4" />
               {serviceName} · {check.district}
+              {check.member_name && (
+                <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs text-white">
+                  <UserRound className="size-3" aria-hidden />
+                  {t("fam.for")}: {check.member_name}
+                </span>
+              )}
             </p>
             <p className="mt-2 text-lg leading-relaxed text-white md:text-xl">{report.summary}</p>
           </div>
@@ -237,9 +258,11 @@ export default function ReportPage() {
                   </p>
                 </>
               )}
+              {check.visit && <Closures closures={check.visit.closures} />}
               <ol className="mt-4 space-y-2">
                 {report.journey.map((step) => {
                   const stop = stopByOrder.get(step.order);
+                  const visit = visitByOrder.get(step.order);
                   const online = step.office_type === "online";
                   return (
                     <li key={step.order}>
@@ -261,6 +284,17 @@ export default function ReportPage() {
                             {online ? t("rp.online") : (stop?.name ?? t(`office.${step.office_type}`))}
                             {stop?.distance_km ? ` · ~${stop.distance_km} km` : ""}
                           </span>
+                          {visit?.hours && (
+                            <span className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+                              <Clock className="size-3.5" aria-hidden />
+                              {formatHours(visit.hours, lang)}
+                              {visit.next_open && (
+                                <span className="font-medium text-ink">
+                                  · {t("hrs.next")}: {visit.next_open === check.visit?.today ? t("hrs.today") : formatDay(visit.next_open, lang)}
+                                </span>
+                              )}
+                            </span>
+                          )}
                         </span>
                       </button>
                     </li>
@@ -269,7 +303,13 @@ export default function ReportPage() {
               </ol>
             </>
           )}
+          {check.estimate && <EstimateCard estimate={check.estimate} className="mt-6" />}
         </section>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] print:hidden">
+        <AskReport checkId={check.id} ruleTitles={new Map(rules.map((r) => [r.id, r.title]))} />
+        <FeedbackCard checkId={check.id} given={check.feedback} items={checks.map((c) => ({ id: c.rule_id, title: ruleById.get(c.rule_id)?.title ?? c.rule_id }))} />
       </div>
 
       {/* Trace */}

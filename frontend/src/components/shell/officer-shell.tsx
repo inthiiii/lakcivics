@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, GitCompareArrows, History, LayoutDashboard } from "lucide-react";
+import { Activity, GitCompareArrows, Gauge, History, LayoutDashboard, Mail } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -17,6 +17,8 @@ const NAV: { href: string; key: StringKey; icon: typeof LayoutDashboard }[] = [
   { href: "/officer/conflicts", key: "nav.mirror", icon: GitCompareArrows },
   { href: "/officer/rules", key: "nav.rules", icon: History },
   { href: "/officer/traces", key: "nav.traces", icon: Activity },
+  { href: "/officer/digest", key: "dg.nav", icon: Mail },
+  { href: "/accuracy", key: "acc.nav", icon: Gauge },
 ];
 
 export function OfficerShell({ children }: { children: ReactNode }) {

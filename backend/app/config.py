@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     demo_seed: bool = True
     # Minutes between automatic source-watcher runs; 0 = only when an officer clicks "Check sources".
     watch_interval_minutes: int = 0
+    # Demo replay: "off"; "record" saves every AI answer to data/replay (use only with synthetic sample
+    # cases); "replay" answers from saved recordings first and calls the AI live (without saving) on a miss.
+    ai_replay: str = "off"
 
 
 @lru_cache

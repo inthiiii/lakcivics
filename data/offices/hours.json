@@ -1,0 +1,20 @@
+{
+  "_note": "Typical public hours for the prototype, not an official timetable. Hours differ between offices; check with yours. Days: 0 = Monday ... 6 = Sunday.",
+  "types": {
+    "grama_niladhari": {"days": [1, 3, 5], "open": "08:30", "close": "16:00"},
+    "divisional_secretariat": {"days": [0, 1, 2, 3, 4], "open": "08:30", "close": "16:15"},
+    "registrar": {"days": [0, 1, 2, 3, 4], "open": "08:30", "close": "15:30"},
+    "passport_office": {"days": [0, 1, 2, 3, 4], "open": "08:30", "close": "16:00"},
+    "dmt_office": {"days": [0, 1, 2, 3, 4], "open": "08:30", "close": "15:30"},
+    "medical_centre": {"days": [0, 1, 2, 3, 4, 5], "open": "08:00", "close": "16:00"},
+    "police_station": {"days": [0, 1, 2, 3, 4], "open": "09:00", "close": "16:00"}
+  },
+  "fixed_holidays": [
+    {"date": "02-04", "name": {"en": "Independence Day", "si": "නිදහස් දිනය", "ta": "சுதந்திர தினம்"}},
+    {"date": "04-13", "name": {"en": "Day before New Year", "si": "අලුත් අවුරුද්දට පෙර දින", "ta": "புத்தாண்டுக்கு முந்தைய நாள்"}},
+    {"date": "04-14", "name": {"en": "Sinhala and Tamil New Year", "si": "සිංහල හා දෙමළ අලුත් අවුරුද්ද", "ta": "சிங்கள, தமிழ்ப் புத்தாண்டு"}},
+    {"date": "05-01", "name": {"en": "May Day", "si": "මැයි දිනය", "ta": "மே தினம்"}},
+    {"date": "12-25", "name": {"en": "Christmas Day", "si": "නත්තල් දිනය", "ta": "கிறிஸ்துமஸ் தினம்"}}
+  ],
+  "poya_name": {"en": "Poya day (approximate)", "si": "පෝය දිනය (ආසන්න)", "ta": "போயா தினம் (தோராயமாக)"}
+}

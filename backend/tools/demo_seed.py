@@ -86,3 +86,46 @@ def seed_service_friction(engine: Engine, *, seed: int = 2027) -> int:
         session.add(AuditEntry(actor="system", action="demo.seed.services", target="friction", detail=f"{count} synthetic friction events for other services"))
         session.commit()
         return count
+
+
+# Synthetic "was the checklist right?" answers. Most say right; the consent rule and the DMT medical
+# rule get "different" answers that match the Policy Mirror stories, so officers see the signal.
+_FEEDBACK_DIFFERENT = [
+    ("passport", "PP-DOC-05", 16, "The parent signed the consent at the counter. The separate letter wasn't needed."),
+    ("driving_licence", "DL-DOC-02", 9, "The medical certificate had to be from NTMI. The private clinic one wasn't accepted."),
+    ("passport", "PP-MATCH-01", 5, "They accepted the initials on the NIC without any extra document."),
+]
+_FEEDBACK_MISSING = [
+    ("passport", "They also asked for a photocopy of the NIC."),
+    ("nic", "The Grama Niladhari asked for a utility bill as proof of address."),
+]
+
+
+def seed_feedback(engine: Engine, *, seed: int = 2028) -> int:
+    from schemas.checks import CheckFeedback
+
+    with Session(engine) as session:
+        if session.exec(select(func.count()).select_from(AuditEntry).where(AuditEntry.action == "demo.seed.feedback")).one() > 0:
+            return 0
+        rng = random.Random(seed)
+        now = datetime.now(timezone.utc)
+        districts = [d for d, v in _DISTRICT_VOLUME.items() if v >= 10]
+        rows: list[CheckFeedback] = []
+        services = ["passport"] * 5 + ["nic"] * 2 + ["driving_licence"] * 2 + ["certificate_copy", "police_clearance"]
+        for _ in range(140):
+            rows.append(CheckFeedback(service=rng.choice(services), district=rng.choice(districts), verdict="right"))
+        for service, rule_id, n, note in _FEEDBACK_DIFFERENT:
+            for i in range(n):
+                rows.append(CheckFeedback(service=service, district=rng.choice(districts), verdict="different",
+                                          rule_ids=[rule_id], note=note if i < 3 else None))
+        for service, note in _FEEDBACK_MISSING:
+            for i in range(4):
+                rows.append(CheckFeedback(service=service, district=rng.choice(districts), verdict="different",
+                                          missing=True, note=note if i == 0 else None))
+        for row in rows:
+            row.synthetic = True
+            row.created_at = now - timedelta(days=rng.uniform(0, 27))
+            session.add(row)
+        session.add(AuditEntry(actor="system", action="demo.seed.feedback", target="feedback", detail=f"{len(rows)} synthetic feedback answers"))
+        session.commit()
+        return len(rows)

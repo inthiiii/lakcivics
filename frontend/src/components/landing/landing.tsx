@@ -10,35 +10,34 @@ import {
   Building2,
   Camera,
   ChevronDown,
+  Code2,
   FileCheck2,
   FileText,
   FolderGit2,
-  Flame,
+  Gauge,
   KeyRound,
   ListChecks,
   MapPinned,
-  Quote,
-  Route,
   ScanSearch,
   ScrollText,
   ShieldCheck,
   Sparkles,
   Split,
   UserRoundCheck,
-  Users,
   Waypoints,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Logo } from "@/components/brand/logo";
 import { LoopDiagram } from "@/components/landing/loop-diagram";
 import { OfficesMap } from "@/components/landing/offices-map";
+import { ProblemSection } from "@/components/landing/problem-section";
 import { MoreSection, ServicesSection } from "@/components/landing/services-section";
 import { ReadinessRing, StatusChip } from "@/components/preflight/status";
 import { LanguageSwitcher } from "@/components/shell/language-switcher";
 import { buttonVariants } from "@/components/ui/button";
 import { homeFor } from "@/lib/api";
 import { useI18n, type StringKey } from "@/lib/i18n";
-import { POLL, REPO_URL } from "@/lib/landing-data";
+import { REPO_URL } from "@/lib/landing-data";
 import { cn } from "@/lib/utils";
 
 export function Landing() {
@@ -47,7 +46,7 @@ export function Landing() {
       <Nav />
       <main className="flex-1">
         <Hero />
-        <Problem />
+        <ProblemSection />
         <Citizens />
         <ServicesSection />
         <Officers />
@@ -240,63 +239,6 @@ function MockRow({ outcome, text }: { outcome: "ready" | "blocker" | "review"; t
 }
 
 /* ---------- 2. Problem ---------- */
-
-function Problem() {
-  const { t, lang } = useI18n();
-  const counted = POLL.responses !== null;
-  const fmt = new Intl.NumberFormat(lang === "en" ? "en-LK" : lang === "si" ? "si-LK" : "ta-LK", { maximumFractionDigits: 1 });
-  const stats: { value: string; label: StringKey; icon: typeof Users }[] = counted
-    ? [
-        { value: fmt.format(POLL.responses ?? 0), label: "ld.statResponses", icon: Users },
-        ...(POLL.avgTrips !== null ? [{ value: fmt.format(POLL.avgTrips), label: "ld.statTrips" as StringKey, icon: Route }] : []),
-        ...(POLL.wastedShare !== null
-          ? [{ value: `${Math.round(POLL.wastedShare * 100)}%`, label: "ld.statWasted" as StringKey, icon: Flame }]
-          : []),
-      ]
-    : [];
-
-  return (
-    <Section className="bg-ink text-white">
-      <Reveal>
-        <h2 className="font-heading text-3xl font-semibold tracking-tight text-white md:text-4xl">{t("ld.probTitle")}</h2>
-        <p className="mt-3 max-w-2xl text-lg text-white/70">{t("ld.probQuestion")}</p>
-      </Reveal>
-      {counted ? (
-        <>
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
-            {stats.map((s, i) => (
-              <Reveal key={s.label} delay={i * 0.08}>
-                <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
-                  <s.icon className="size-5 text-[#8AB4F8]" aria-hidden />
-                  <p className="mt-4 font-heading text-5xl font-semibold text-white">{s.value}</p>
-                  <p className="mt-1 text-white/70">{t(s.label)}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-          {POLL.quotes.length > 0 && (
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {POLL.quotes.slice(0, 2).map((q) => (
-                <Reveal key={q.name}>
-                  <figure className="h-full rounded-3xl border border-white/10 bg-white/5 p-6">
-                    <Quote className="size-5 text-ai" aria-hidden />
-                    <blockquote className="mt-3 text-lg">{q.quote}</blockquote>
-                    <figcaption className="mt-3 text-sm text-white/60">— {q.name}</figcaption>
-                  </figure>
-                </Reveal>
-              ))}
-            </div>
-          )}
-          <p className="mt-6 text-sm text-white/50">{t("ld.pollNote")}</p>
-        </>
-      ) : (
-        <Reveal>
-          <p className="mt-10 max-w-2xl rounded-3xl border border-dashed border-white/20 p-6 text-white/70">{t("ld.probPending")}</p>
-        </Reveal>
-      )}
-    </Section>
-  );
-}
 
 /* ---------- 3. Citizens ---------- */
 
@@ -571,6 +513,12 @@ function Footer() {
           <a href={REPO_URL} className="inline-flex items-center gap-2 text-sm text-white/80 hover:text-white" target="_blank" rel="noreferrer">
             <FolderGit2 className="size-4" aria-hidden /> GitHub
           </a>
+          <Link href="/accuracy" className="inline-flex items-center gap-2 text-sm text-white/80 hover:text-white">
+            <Gauge className="size-4" aria-hidden /> {t("acc.nav")}
+          </Link>
+          <Link href="/developers" className="inline-flex items-center gap-2 text-sm text-white/80 hover:text-white">
+            <Code2 className="size-4" aria-hidden /> {t("dev.nav")}
+          </Link>
           <Link href="/login" className="inline-flex items-center gap-2 text-sm text-white/80 hover:text-white">
             <ListChecks className="size-4" aria-hidden /> {t("ld.signIn")}
           </Link>

@@ -1,6 +1,10 @@
 import asyncio
 from functools import lru_cache
+import hashlib
+import json
 import logging
+from pathlib import Path
+import re
 import time
 from typing import Any, TypeVar
 
@@ -195,7 +199,79 @@ async def _call_api_model(model: str, prompt_parts: Any, schema: type[T], thinki
     raise RuntimeError("unreachable")
 
 
+# ---- Demo replay -------------------------------------------------------------------------
+# Saved AI answers for the synthetic sample cases, so a demo still runs when the quota is spent.
+REPLAY_DIR = Path(__file__).resolve().parents[2] / "data" / "replay"
+REPLAY_MAX_DELAY_MS = 4000  # replay keeps each call's recorded timing, capped so demos stay quick
+_RANDOM_ID = re.compile(r"\b[0-9a-f]{12,32}\b")
+
+
+def replay_key(prompt_parts: Any, schema: type[BaseModel]) -> str:
+    """A stable key for one request: the schema plus the prompt, with random ids (temp file names,
+    check ids) blanked out and attached files reduced to a hash of their bytes."""
+    h = hashlib.sha256(schema.__name__.encode())
+    for part in prompt_parts if isinstance(prompt_parts, list) else [prompt_parts]:
+        inline = getattr(part, "inline_data", None)
+        if inline is not None and inline.data:
+            h.update(hashlib.sha256(inline.data).digest())
+            continue
+        text = part if isinstance(part, str) else (getattr(part, "text", None) or str(part))
+        h.update(_RANDOM_ID.sub("<id>", text).encode())
+    return h.hexdigest()[:32]
+
+
+def _replay_load(key: str, schema: type[T]) -> tuple[T, GeminiUsage] | None:
+    path = REPLAY_DIR / f"{key}.json"
+    if not path.is_file():
+        return None
+    try:
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        parsed = schema.model_validate(saved["output"])
+    except (ValueError, KeyError, ValidationError):
+        logger.warning("Replay file %s is unreadable; calling the AI instead", path.name)
+        return None
+    usage = GeminiUsage(
+        model=f"{saved.get('model', 'gemini')} · replay",
+        latency_ms=int(saved.get("latency_ms", 0)),
+        input_tokens=int(saved.get("input_tokens", 0)),
+        output_tokens=int(saved.get("output_tokens", 0)),
+    )
+    return parsed, usage
+
+
+def _replay_save(key: str, schema: type[BaseModel], parsed: BaseModel, usage: GeminiUsage) -> None:
+    REPLAY_DIR.mkdir(parents=True, exist_ok=True)
+    body = {"schema": schema.__name__, "output": parsed.model_dump(mode="json")} | usage.model_dump()
+    (REPLAY_DIR / f"{key}.json").write_text(json.dumps(body, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def replay_mode() -> str:
+    mode = (get_settings().ai_replay or "off").strip().lower()
+    return mode if mode in ("record", "replay") else "off"
+
+
 async def generate_json_async(
+    prompt_parts: Any,
+    schema: type[T],
+    model: str | None = None,
+    thinking: str = "low",
+) -> tuple[T, GeminiUsage]:
+    """Structured JSON from the AI, through demo replay when it is on (see AI_REPLAY)."""
+    mode = replay_mode()
+    key = replay_key(prompt_parts, schema) if mode != "off" else ""
+    if mode == "replay" and (hit := _replay_load(key, schema)):
+        await asyncio.sleep(min(hit[1].latency_ms, REPLAY_MAX_DELAY_MS) / 1000)
+        return hit
+    parsed, usage = await _generate_live(prompt_parts, schema, model, thinking)
+    if mode == "record":
+        try:
+            _replay_save(key, schema, parsed, usage)
+        except OSError:
+            logger.exception("Couldn't save a replay recording")
+    return parsed, usage
+
+
+async def _generate_live(
     prompt_parts: Any,
     schema: type[T],
     model: str | None = None,

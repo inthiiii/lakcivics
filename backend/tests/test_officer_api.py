@@ -154,7 +154,9 @@ def test_demo_reset_restores_original_rules(client, engine):
     assert client.get("/officer/conflicts", headers=h("o1")).json() == []
 
 
-def test_conflict_pairs_use_oldest_and_newest_source():
+def test_conflict_pairs_use_oldest_and_newest_source(monkeypatch):
+    # Only the published passages: the local database may also hold circulars the watcher picked up.
+    monkeypatch.setattr("tools.source_watcher.watcher_passages", lambda engine: [])
     pairs = policy_agent.conflict_pairs(policy_agent.load_passages())
     assert {a.rule_id for a, _ in pairs} == {"PP-DOC-05", "PP-FEE-01", "PP-DOC-02"}
     assert all(a.effective_date < b.effective_date for a, b in pairs)

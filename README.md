@@ -26,6 +26,16 @@ evidence that helps the office fix confusing rules. Built on Gemini and Google A
   and document type are kept. SMS reminders are on the roadmap.
 - Photo check: Gemini compares a photo with the studio-photo rules before the trip. Advice only; never stored.
 - Accessibility menu: larger text, high contrast, reduced motion. Skip link and keyboard support throughout.
+- Ask about my report: questions in English, Sinhala or Tamil, answered by Gemini from that report and its
+  rule excerpts only, naming the rules it used. It can't change a result, and questions aren't saved.
+- Family checks: run checks for a child or parent (first name and relation only) and keep their reports apart.
+- Fill the form for me: the details read from the documents, laid out to copy onto the official form, with a
+  warning where documents disagree. They are sent to the browser tab only and never stored on the server.
+- Cost and time: draft fees, processing time, trips, hours and travel cost for the journey
+  (`data/estimates.json`, marked DRAFT).
+- Office hours and holidays: typical opening days for each office, the next open day, and public holidays
+  ahead, with Poya days worked out from the lunar cycle and marked approximate (`data/offices/hours.json`).
+- After the visit, "Was this checklist right?": anonymous feedback, stored without a user or report id.
 
 **For officers: Policy Mirror**
 
@@ -42,6 +52,17 @@ evidence that helps the office fix confusing rules. Built on Gemini and Google A
   own; a changed website is flagged for an officer.
 - Office load forecast: expected checks per day for the next week in each district, from anonymous events
   (weekday average over 4 weeks times the recent trend).
+- Impact: wasted trips avoided, hours and rupees saved (assumptions shown), citizens who fixed a problem
+  before visiting, and the share of checklists citizens said were right.
+- Citizen feedback: rules where many citizens said the office did something different, with recent comments.
+- Weekly digest: the week's blockers, open conflicts, feedback and forecast as an email to preview, copy or
+  download (`.eml`). LakCivics doesn't send email.
+
+**For everyone**
+
+- Accuracy page (`/accuracy`): the latest benchmark results, case by case, as measured.
+- Public rules API (`/developers`, `GET /api/v1/...`): services, the rules in force with their sources, draft
+  fees and holidays. Read-only, no sign-in, no personal data.
 
 **Adding a service: publish rules, not code**
 
@@ -154,6 +175,11 @@ When the Gemini free-tier quota runs out, calls fall back to Gemma through the s
 (`GEMMA_MODEL`, slower) and then, if `OLLAMA_MODEL` is set, to a local Gemma in [Ollama](https://ollama.com)
 (for example `ollama pull gemma3:12b`; local models can't read PDFs). `WATCH_INTERVAL_MINUTES` runs the
 source watcher on a timer; by default it only runs when an officer clicks **Check sources now**.
+
+**Demo replay** keeps a demo working without quota. Run the sample cases once with `AI_REPLAY=record`
+(every AI answer is saved in `data/replay/`), then set `AI_REPLAY=replay`: saved answers are reused with
+their recorded timings (capped at 4 seconds) and the trace marks them "replay". Anything not recorded is
+called live and not saved. Record only synthetic sample cases, never real documents.
 
 Check which Gemini models your key can use:
 

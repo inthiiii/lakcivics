@@ -7,12 +7,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { ChoiceGroup } from "@/components/preflight/choice";
+import { EstimateCard } from "@/components/preflight/estimate-card";
+import { FamilyPicker } from "@/components/preflight/family";
 import { RunProgress } from "@/components/preflight/run-progress";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, DISTRICTS } from "@/lib/api";
-import { runCheck, type Answers, type SampleCase, type Stage, type Trace } from "@/lib/checks";
+import { runCheck, saveForm, type Answers, type Estimate, type SampleCase, type Stage, type Trace } from "@/lib/checks";
 import { useI18n } from "@/lib/i18n";
 import { pick, useServices, type Question, type Service } from "@/lib/services";
 import { cn } from "@/lib/utils";
@@ -64,6 +66,8 @@ export default function NewCheckPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [done, setDone] = useState<Map<Stage, Trace[]>>(new Map());
   const [runError, setRunError] = useState<string | null>(null);
+  const [memberId, setMemberId] = useState<string>(() => new URLSearchParams(window.location.search).get("member") ?? "");
+  const [estimate, setEstimate] = useState<Estimate | null>(null);
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => () => abort.current?.abort(), []);
@@ -73,6 +77,9 @@ export default function NewCheckPage() {
     api<SampleCase[]>(`/checks/samples?service=${encodeURIComponent(serviceId)}`)
       .then(setSamples)
       .catch(() => setSamples([]));
+    api<Estimate>(`/api/v1/services/${encodeURIComponent(serviceId)}/estimate`)
+      .then(setEstimate)
+      .catch(() => setEstimate(null));
   }, [serviceId]);
 
   function chooseService(id: string | null) {
@@ -136,12 +143,14 @@ export default function NewCheckPage() {
           language: lang,
           files,
           sampleCase: sample?.id,
+          memberId: memberId || undefined,
         },
         (e) => {
           if (e.type === "stage") setDone((m) => new Map(m).set(e.agent, e.traces));
           if (e.type === "error") setRunError(e.message);
           if (e.type === "result") {
             finished = true;
+            if (e.form) saveForm(e.id, e.form);
             router.replace(`/app/checks/${e.id}`);
           }
         },
@@ -214,6 +223,8 @@ export default function NewCheckPage() {
                 if (aboutComplete) setStep(1);
               }}
             >
+              <FamilyPicker value={memberId} onChange={setMemberId} />
+
               {service.questions.map((q) => (
                 <QuestionField key={q.id} q={q} value={draft[q.id]} onChange={(v) => set(q.id, v)} />
               ))}
@@ -236,6 +247,8 @@ export default function NewCheckPage() {
                   ))}
                 </select>
               </div>
+
+              {estimate && <EstimateCard estimate={estimate} title={t("est.before")} />}
 
               <div className="flex justify-end border-t pt-6">
                 <Button type="submit" size="xl" disabled={!aboutComplete}>

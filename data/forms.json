@@ -1,0 +1,21 @@
+{
+  "_note": "Which details LakCivics copies onto each service's application form, in order. Labels are for the prototype's printable summary, not the official form layout.",
+  "labels": {
+    "full_name": {"en": "Full name", "si": "සම්පූර්ණ නම", "ta": "முழுப் பெயர்"},
+    "date_of_birth": {"en": "Date of birth", "si": "උපන් දිනය", "ta": "பிறந்த திகதி"},
+    "nic_number": {"en": "NIC number", "si": "ජා.හැ.අ. අංකය", "ta": "அடையாள அட்டை இலக்கம்"},
+    "passport_number": {"en": "Current passport number", "si": "වත්මන් ගමන් බලපත්‍ර අංකය", "ta": "தற்போதைய கடவுச்சீட்டு இலக்கம்"},
+    "address": {"en": "Permanent address", "si": "ස්ථිර ලිපිනය", "ta": "நிரந்தர முகவரி"},
+    "registration_number": {"en": "Birth registration number", "si": "උප්පැන්න ලියාපදිංචි අංකය", "ta": "பிறப்புப் பதிவு இலக்கம்"},
+    "issue_date": {"en": "Issue date", "si": "නිකුත් කළ දිනය", "ta": "வழங்கிய திகதி"},
+    "expiry_date": {"en": "Expiry date", "si": "කල් ඉකුත් වන දිනය", "ta": "காலாவதித் திகதி"}
+  },
+  "services": {
+    "passport": ["full_name", "date_of_birth", "nic_number", "address", "registration_number", "passport_number"],
+    "nic": ["full_name", "date_of_birth", "address", "registration_number"],
+    "driving_licence": ["full_name", "date_of_birth", "nic_number", "address"],
+    "certificate_copy": ["full_name", "nic_number", "registration_number", "address"],
+    "police_clearance": ["full_name", "date_of_birth", "nic_number", "passport_number", "address"]
+  },
+  "prefer": ["passport_application", "nic_application", "driving_licence_application", "certificate_request", "nic", "birth_certificate", "old_passport", "gn_certificate"]
+}

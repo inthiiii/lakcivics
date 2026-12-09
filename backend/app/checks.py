@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, s
 from fastapi.responses import StreamingResponse
 from sqlmodel import Session, select
 
+from agents.ask_agent import answer_question
 from agents.coordinator import PIPELINE_STAGES, stream_preflight_inputs
 from agents.document_agent import ALLOWED_EXTENSIONS
 from agents.photo_agent import check_photo, photo_rules
@@ -17,13 +18,24 @@ from app.db import get_engine, record_friction_events
 from app.gemini import GeminiNotConfigured
 from app.uploads import read_uploads, temp_files
 from app.users import require_role
-from schemas.checks import CheckDetail, CheckSummary, PreflightCheck, SampleCase
+from schemas.checks import (
+    AskIn,
+    CheckDetail,
+    CheckFeedback,
+    CheckSummary,
+    FamilyMember,
+    FeedbackIn,
+    PreflightCheck,
+    SampleCase,
+)
 from schemas.models import ExtractedDocument, LanguageCode
 from schemas.users import DISTRICTS, UserProfile
+from tools.form_fill import fill_form
 from tools.offices import locate_journey
 from tools.retrieval import REPO_ROOT
 from tools.rule_store import active_rules
 from tools.services import AnswerError, Service, clean_answers, get_service
+from tools.visit import journey_estimate, visit_plan
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/checks", tags=["checks"])
@@ -124,6 +136,7 @@ async def run_check(
     answers: str = Form(...),
     district: str = Form(""),
     sample_case: str = Form(""),
+    member_id: str = Form(""),
     files: list[UploadFile] = File(default_factory=list),
 ) -> StreamingResponse:
     """Run a passport pre-flight check and stream each agent's progress as Server-Sent Events.
@@ -142,6 +155,12 @@ async def run_check(
         uploads = await read_uploads(files)  # read now: uploads close once this handler returns
     if not uploads:
         raise HTTPException(400, "Add at least one document, or try a sample case.")
+
+    if member_id:
+        with Session(get_engine()) as session:
+            member = session.get(FamilyMember, member_id)
+            if member is None or member.uid != profile.uid:
+                raise HTTPException(400, "Unknown family member.")
 
     check_id = uuid.uuid4().hex[:12]
     uid = profile.uid
@@ -163,6 +182,8 @@ async def run_check(
                     else:
                         report, trace, rules = item["report"], item["trace"], item["rules"]
                         expiries = document_expiries(item.get("documents", []))
+                        # Sent to the browser only, for "Fill the form for me"; never stored here.
+                        form = fill_form(svc.id, item.get("documents", []))
         except GeminiNotConfigured:
             yield _sse("error", {"message": "The AI service isn't set up on this server."})
             return
@@ -191,6 +212,7 @@ async def run_check(
             ],
             stops=[s.model_dump(mode="json") for s in stops],
             expiries=expiries,
+            member_id=member_id or None,
         )
         with Session(get_engine()) as session:
             session.add(record)
@@ -199,7 +221,7 @@ async def run_check(
             record_friction_events(service=svc.id, district=clean_district, checks=report.checks)
         except Exception:
             logger.exception("Couldn't record anonymous friction events for %s", check_id)
-        yield _sse("result", {"id": check_id})
+        yield _sse("result", {"id": check_id, "form": form})
 
     return StreamingResponse(
         events(),
@@ -208,16 +230,22 @@ async def run_check(
     )
 
 
+def _member_names(uid: str, session: Session) -> dict[str, str]:
+    return {m.id: m.name for m in session.exec(select(FamilyMember).where(FamilyMember.uid == uid)).all()}
+
+
 @router.get("", response_model=list[CheckSummary])
-def list_checks(profile: UserProfile = Depends(citizen)) -> list[PreflightCheck]:
+def list_checks(member: str = "", profile: UserProfile = Depends(citizen)) -> list[dict[str, Any]]:
+    """This citizen's checks, newest first. member: "me" for their own, or a family member's id."""
     with Session(get_engine()) as session:
-        rows = session.exec(
-            select(PreflightCheck)
-            .where(PreflightCheck.uid == profile.uid)
-            .order_by(PreflightCheck.created_at.desc())  # type: ignore[union-attr]
-            .limit(50)
-        ).all()
-    return list(rows)
+        query = select(PreflightCheck).where(PreflightCheck.uid == profile.uid)
+        if member == "me":
+            query = query.where(PreflightCheck.member_id.is_(None))  # type: ignore[union-attr]
+        elif member:
+            query = query.where(PreflightCheck.member_id == member)
+        rows = session.exec(query.order_by(PreflightCheck.created_at.desc()).limit(50)).all()  # type: ignore[union-attr]
+        names = _member_names(profile.uid, session)
+        return [r.model_dump() | {"member_name": names.get(r.member_id or "")} for r in rows]
 
 
 def _own(check_id: str, uid: str, session: Session) -> PreflightCheck:
@@ -275,6 +303,9 @@ def read_check(check_id: str, profile: UserProfile = Depends(citizen)) -> dict[s
     with Session(engine) as session:
         row = _own(check_id, profile.uid, session)
         data = row.model_dump(mode="json")
+        data["member_name"] = _member_names(profile.uid, session).get(row.member_id or "")
+    data["estimate"] = journey_estimate(row.service, row.stops)
+    data["visit"] = visit_plan(row.stops)
     current = {r.id: r for r in active_rules(engine)}
     data["changed_rules"] = [
         {"id": r["id"], "title": current[r["id"]].title, "was": r.get("version", 1), "now": current[r["id"]].version}
@@ -289,3 +320,47 @@ def delete_check(check_id: str, profile: UserProfile = Depends(citizen)) -> None
     with Session(get_engine()) as session:
         session.delete(_own(check_id, profile.uid, session))
         session.commit()
+
+
+@router.post("/{check_id}/ask")
+async def ask_about_check(check_id: str, body: AskIn, profile: UserProfile = Depends(citizen)) -> dict[str, Any]:
+    """Answer a question about this report from the report and its rules only. Nothing is stored."""
+    with Session(get_engine()) as session:
+        row = _own(check_id, profile.uid, session)
+        report, rules, service = row.report, row.rules, row.service
+    try:
+        name = get_service(service).name.get("en", service)
+    except KeyError:
+        name = service
+    try:
+        answer, usage = await answer_question(body.question, body.language, name, report, rules)
+    except GeminiNotConfigured as exc:
+        raise HTTPException(503, "The AI service isn't set up on this server.") from exc
+    except Exception as exc:
+        logger.exception("Question about check %s failed", check_id)
+        raise HTTPException(503, "The AI service may be busy. Try again in a minute.") from exc
+    return answer.model_dump() | {"model": usage.model}
+
+
+@router.post("/{check_id}/feedback")
+def give_feedback(check_id: str, body: FeedbackIn, profile: UserProfile = Depends(citizen)) -> dict[str, Any]:
+    """After the visit: did the checklist match what the office asked for? Stored without any user id."""
+    with Session(get_engine()) as session:
+        row = _own(check_id, profile.uid, session)
+        if row.feedback:
+            raise HTTPException(409, "You've already told us about this check. Thank you.")
+        known = {r["id"] for r in row.rules}
+        session.add(
+            CheckFeedback(
+                service=row.service,
+                district=row.district,
+                verdict=body.verdict,
+                rule_ids=[r for r in body.rule_ids if r in known] if body.verdict == "different" else [],
+                missing=body.missing if body.verdict == "different" else False,
+                note=(body.note or "").strip()[:300] or None if body.verdict == "different" else None,
+            )
+        )
+        row.feedback = body.verdict
+        session.add(row)
+        session.commit()
+    return {"feedback": body.verdict}

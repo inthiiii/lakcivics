@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
 import { CheckList } from "@/components/preflight/check-list";
 import { ExpiryReminders } from "@/components/preflight/expiry-reminders";
+import { FamilyCard } from "@/components/preflight/family";
 import { ServiceIcon } from "@/components/preflight/service-icon";
 import { buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -82,7 +83,10 @@ export default function CitizenHome() {
         <ArrowRight className="size-5 text-muted-foreground" aria-hidden />
       </Link>
 
-      <ExpiryReminders />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <ExpiryReminders />
+        <FamilyCard />
+      </div>
 
       <section>
         <h2 className="text-xl font-semibold">{t("home.recent")}</h2>

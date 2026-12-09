@@ -1,0 +1,54 @@
+{
+  "_note": "DRAFT figures for the prototype, not official fees. Each department publishes its own fee list; confirm there before paying.",
+  "status": "draft",
+  "assumptions": {
+    "travel_kmh": 30,
+    "travel_rs_per_km": 4,
+    "wasted_trip_hours": 4,
+    "wasted_trip_rs": 1500
+  },
+  "visit_hours": {
+    "grama_niladhari": 1,
+    "divisional_secretariat": 2,
+    "registrar": 2,
+    "passport_office": 4,
+    "dmt_office": 4,
+    "medical_centre": 2,
+    "police_station": 2,
+    "online": 0.5
+  },
+  "services": {
+    "passport": {
+      "fees": [
+        {"label": {"en": "Passport fee (normal service)", "si": "ගමන් බලපත්‍ර ගාස්තුව (සාමාන්‍ය සේවය)", "ta": "கடவுச்சீட்டுக் கட்டணம் (சாதாரண சேவை)"}, "amount": 10000}
+      ],
+      "fee_note": {"en": "The one-day service costs more.", "si": "එක් දින සේවයට වැඩි ගාස්තුවක් අය වේ.", "ta": "ஒரு நாள் சேவைக்குக் கூடுதல் கட்டணம்."},
+      "processing": {"en": "About 2 to 3 weeks (normal service)", "si": "සති 2 සිට 3 දක්වා පමණ (සාමාන්‍ය සේවය)", "ta": "சுமார் 2 முதல் 3 வாரங்கள் (சாதாரண சேவை)"}
+    },
+    "nic": {
+      "fees": [
+        {"label": {"en": "First NIC fee", "si": "පළමු ජා.හැ.අ. ගාස්තුව", "ta": "முதல் அடையாள அட்டைக் கட்டணம்"}, "amount": 200}
+      ],
+      "processing": {"en": "About 4 to 6 weeks", "si": "සති 4 සිට 6 දක්වා පමණ", "ta": "சுமார் 4 முதல் 6 வாரங்கள்"}
+    },
+    "driving_licence": {
+      "fees": [
+        {"label": {"en": "Medical certificate", "si": "වෛද්‍ය සහතිකය", "ta": "மருத்துவச் சான்றிதழ்"}, "amount": 1500},
+        {"label": {"en": "Licence fee", "si": "බලපත්‍ර ගාස්තුව", "ta": "உரிமக் கட்டணம்"}, "amount": 3000}
+      ],
+      "processing": {"en": "Temporary licence on the day; the card in about a month", "si": "තාවකාලික බලපත්‍රය එදිනම; කාඩ්පත මාසයකින් පමණ", "ta": "தற்காலிக உரிமம் அன்றே; அட்டை சுமார் ஒரு மாதத்தில்"}
+    },
+    "certificate_copy": {
+      "fees": [
+        {"label": {"en": "Certified copy", "si": "සහතික කළ පිටපත", "ta": "சான்றளிக்கப்பட்ட நகல்"}, "amount": 250}
+      ],
+      "processing": {"en": "Same day to one week", "si": "එදිනම සිට සතියක් දක්වා", "ta": "அன்றே முதல் ஒரு வாரம் வரை"}
+    },
+    "police_clearance": {
+      "fees": [
+        {"label": {"en": "Clearance fee", "si": "නිෂ්කාශන ගාස්තුව", "ta": "அனுமதிச் சான்றுக் கட்டணம்"}, "amount": 1000}
+      ],
+      "processing": {"en": "About 2 to 4 weeks", "si": "සති 2 සිට 4 දක්වා පමණ", "ta": "சுமார் 2 முதல் 4 வாரங்கள்"}
+    }
+  }
+}

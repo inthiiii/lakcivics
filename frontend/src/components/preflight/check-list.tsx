@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, CircleCheck, CircleX, TriangleAlert } from "lucide-react";
+import { ChevronRight, CircleCheck, CircleX, TriangleAlert, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ReadinessRing } from "@/components/preflight/status";
@@ -10,17 +10,17 @@ import { useI18n } from "@/lib/i18n";
 import { pick, useServices } from "@/lib/services";
 
 /** The citizen's saved reports, newest first. */
-export function CheckList({ limit }: { limit?: number }) {
+export function CheckList({ limit, member = "" }: { limit?: number; member?: string }) {
   const { t, lang } = useI18n();
   const { services } = useServices();
   const [checks, setChecks] = useState<CheckSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api<CheckSummary[]>("/checks")
+    api<CheckSummary[]>(member ? `/checks?member=${encodeURIComponent(member)}` : "/checks")
       .then(setChecks)
       .catch((e: Error) => setError(e.message));
-  }, []);
+  }, [member]);
 
   if (error) return <p className="rounded-2xl border bg-card px-6 py-8 text-center text-danger">{error}</p>;
   if (!checks) return <div className="h-24 animate-pulse rounded-2xl bg-muted" aria-label={t("common.loading")} />;
@@ -51,6 +51,12 @@ export function CheckList({ limit }: { limit?: number }) {
                   return svc ? pick(svc.name, lang) : t("pf.title");
                 })()}{" "}
                 · {c.district}
+                {c.member_name && (
+                  <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-brand-container px-2 py-0.5 align-middle text-xs text-brand">
+                    <UserRound className="size-3" aria-hidden />
+                    {c.member_name}
+                  </span>
+                )}
               </p>
               <p className="text-sm text-muted-foreground">{fmt.format(new Date(c.created_at))}</p>
               <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm">

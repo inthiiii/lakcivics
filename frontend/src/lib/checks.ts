@@ -61,6 +61,9 @@ export type Stop = {
 export type CheckSummary = {
   id: string;
   service: string;
+  member_id?: string | null;
+  member_name?: string | null;
+  feedback?: "right" | "different" | null;
   district: string;
   language: Lang;
   readiness: number;
@@ -71,8 +74,41 @@ export type CheckSummary = {
 };
 export type ChangedRule = { id: string; title: string; was: number; now: number };
 export type Expiry = { doc_type: string; expiry_date: string; check_id?: string };
+export type Text = Record<Lang, string>;
+export type Estimate = {
+  status: string;
+  fees: { label: Text; amount: number }[];
+  fee_total: number;
+  fee_note: Text | null;
+  processing: Text | null;
+  trips?: number;
+  online_steps?: number;
+  hours?: number;
+  travel_km?: number;
+  travel_cost?: number;
+  total_cost?: number;
+  assumptions?: { travel_kmh: number; travel_rs_per_km: number };
+};
+export type Hours = { days: number[]; open: string; close: string };
+export type Closure = { date: string; name: Text; approximate: boolean };
+export type VisitPlan = {
+  today: string;
+  closures: Closure[];
+  stops: { order: number; office_type: OfficeType; hours: Hours | null; next_open: string | null }[];
+};
+export type FormField = {
+  field: string;
+  label: Text;
+  value: string | null;
+  doc_type: string | null;
+  alternatives: { value: string; doc_type: string; confidence: number }[];
+};
+export type FamilyMember = { id: string; name: string; relation: string };
+
 export type CheckDetail = CheckSummary & {
   changed_rules: ChangedRule[];
+  estimate: Estimate | null;
+  visit: VisitPlan | null;
   expiries: Expiry[] | null;
   answers: Answers;
   report: Report;
@@ -92,7 +128,7 @@ export type SampleCase = {
 export type RunEvent =
   | { type: "start"; stages: Stage[] }
   | { type: "stage"; agent: Stage; traces: Trace[] }
-  | { type: "result"; id: string }
+  | { type: "result"; id: string; form?: FormField[] }
   | { type: "error"; message: string };
 
 export type RunInput = {
@@ -102,6 +138,7 @@ export type RunInput = {
   language: Lang;
   files: File[];
   sampleCase?: string;
+  memberId?: string;
 };
 
 /** Start a check and call onEvent for each Server-Sent Event until the stream ends. */
@@ -111,6 +148,7 @@ export async function runCheck(input: RunInput, onEvent: (e: RunEvent) => void, 
   body.set("answers", JSON.stringify(input.answers));
   body.set("district", input.district);
   body.set("language", input.language);
+  if (input.memberId) body.set("member_id", input.memberId);
   if (input.sampleCase) body.set("sample_case", input.sampleCase);
   else input.files.forEach((f) => body.append("files", f, f.name));
 
@@ -152,4 +190,27 @@ export async function runCheck(input: RunInput, onEvent: (e: RunEvent) => void, 
       onEvent({ type: event, ...JSON.parse(data) } as RunEvent);
     }
   }
+}
+
+/** "Fill the form for me": details read from documents live in this tab only (sessionStorage), never on the server. */
+const FORM_KEY = "lakcivics.form.";
+export function saveForm(checkId: string, form: FormField[]) {
+  try {
+    sessionStorage.setItem(FORM_KEY + checkId, JSON.stringify(form));
+  } catch {
+    // storage full or blocked: the form simply won't be available
+  }
+}
+export function loadForm(checkId: string): FormField[] | null {
+  try {
+    const raw = sessionStorage.getItem(FORM_KEY + checkId);
+    return raw ? (JSON.parse(raw) as FormField[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+export const RS = new Intl.NumberFormat("en-LK", { maximumFractionDigits: 0 });
+export function rupees(n: number) {
+  return `Rs ${RS.format(n)}`;
 }
