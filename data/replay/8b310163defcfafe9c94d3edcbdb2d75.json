@@ -1,0 +1,15 @@
+{
+ "schema": "ReportNarrative",
+ "output": {
+  "summary": "Your checklist completion is at 87.5%. Most of your documents, including your Birth Certificate, Passport Application Form K 35 A, and appointment details, are in order. However, there is one item to review: the parent/guardian consent letter is currently missing. Please ensure you have the signed consent letter for a minor, signed by both parents or legal guardian, as per the draft rules of the Department of Immigration and Emigration. Once this is addressed, you can proceed with your application process.",
+  "disclaimer": "This report is advisory only and draft rules are unverified. This report does not guarantee approval of your passport application.",
+  "journey_actions": [
+   "Prepare a parent/guardian consent letter and have it certified by the Grama Niladhari if required."
+  ],
+  "unknowns": []
+ },
+ "model": "gemma-4-26b-a4b-it",
+ "latency_ms": 5102,
+ "input_tokens": 1960,
+ "output_tokens": 169
+}

@@ -1,0 +1,14 @@
+{
+ "schema": "ReportAnswer",
+ "output": {
+  "answer": "The parent/guardian consent letter is currently missing, which is a required document for minor applicants. According to the rules, applications for minors under 16 years require a signed consent letter from both parents or the legal guardian.",
+  "answerable": true,
+  "rule_ids": [
+   "PP-DOC-05"
+  ]
+ },
+ "model": "gemma-4-26b-a4b-it",
+ "latency_ms": 45347,
+ "input_tokens": 1397,
+ "output_tokens": 68
+}

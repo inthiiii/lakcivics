@@ -1,0 +1,37 @@
+{
+ "schema": "ConflictAnalysis",
+ "output": {
+  "has_conflict": true,
+  "headline": "Minor consent requirements have changed from a signed letter to in-person signing.",
+  "differences": [
+   {
+    "aspect": "Consent method",
+    "source_a": "consent letter signed by both parents or the legal guardian",
+    "source_b": "a separate consent letter is no longer required... Both parents... must attend the passport office... and sign the consent section of Form K 35 A in front of the acceptance officer."
+   }
+  ],
+  "quotes_a": [
+   "Applications for children under 16 years must include a consent letter signed by both parents or the legal guardian."
+  ],
+  "quotes_b": [
+   "a separate consent letter is no longer required for applicants under 16 years. Both parents, or the legal guardian, must attend the passport office with the child and sign the consent section of Form K 35 A in front of the acceptance officer."
+  ],
+  "date_note": "Source B is newer (2025-03-01) and supersedes Source A (2019-01-01).",
+  "scope_note": "Both sources cover the same situation: passport applications for children under 16.",
+  "recommendation": "Update the rule to reflect that a separate consent letter is no longer required, and instead require in-person signing at the office.",
+  "proposed_change": {
+   "title": "Parent or Legal Guardian Consent Letter for Minors",
+   "condition": "age < 16",
+   "required_docs": [],
+   "fields": [],
+   "excerpt": "With effect from 1 March 2025, a separate consent letter is no longer required for applicants under 16 years. Both parents, or the legal guardian, must attend the passport office with the child and sign the front of Form K 35 A in front of the acceptance officer.",
+   "action": "Both parents, or the legal guardian, must attend the passport office with the child and sign the consent section of Form K 35 A in front of the acceptance officer.",
+   "office_type": "online"
+  },
+  "confidence": "high"
+ },
+ "model": "gemma-4-26b-a4b-it",
+ "latency_ms": 9594,
+ "input_tokens": 847,
+ "output_tokens": 409
+}

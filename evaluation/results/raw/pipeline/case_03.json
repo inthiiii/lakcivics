@@ -1,0 +1,95 @@
+{
+ "checks": [
+  {
+   "rule_id": "PP-DOC-01",
+   "result": "ready",
+   "reason": "Required document(s) present and readable (birth_certificate).",
+   "evidence": [
+    "Rule PP-DOC-01 (source: SRC-DIE-01, status: draft): DRAFT: Applicants must submit the original Birth Certificate issued by the Registrar General's Department.",
+    "birth_certificate (birth_certificate.txt): full_name='Tharindu Demo Silva' [evidence: 'Full Name: Tharindu Demo Silva', confidence: 0.98]",
+    "birth_certificate (birth_certificate.txt): date_of_birth='2014-02-15' [evidence: 'Date of Birth: 2014-02-15', confidence: 0.98]"
+   ]
+  },
+  {
+   "rule_id": "PP-DOC-03",
+   "result": "ready",
+   "reason": "Required document(s) present and readable (passport_application).",
+   "evidence": [
+    "Rule PP-DOC-03 (source: SRC-DIE-01, status: draft): DRAFT: Applicants must submit a duly completed Passport Application Form K 35 A.",
+    "passport_application (passport_application.txt): full_name='Tharindu Demo Silva' [evidence: 'Full Name: Tharindu Demo Silva', confidence: 0.98]",
+    "passport_application (passport_application.txt): date_of_birth='2014-02-15' [evidence: 'Date of Birth: 2014-02-15', confidence: 0.98]"
+   ]
+  },
+  {
+   "rule_id": "PP-DOC-04",
+   "result": "ready",
+   "reason": "Required document(s) present and readable (passport_application).",
+   "evidence": [
+    "Rule PP-DOC-04 (source: SRC-DIE-01, status: draft): DRAFT: Applicants must provide a digital photograph acknowledgement receipt from a Department-authorised photo studio.",
+    "passport_application (passport_application.txt): photo_studio_receipt_number='STUDIO-TEST-3003' [evidence: 'Photo Studio Receipt Number: STUDIO-TEST-3003', confidence: 0.98]"
+   ]
+  },
+  {
+   "rule_id": "PP-DOC-05",
+   "result": "blocker",
+   "reason": "Missing required document(s): parent_consent.",
+   "evidence": [
+    "Rule PP-DOC-05 (source: SRC-DIE-02, status: draft): DRAFT: Applications for minors under 16 years require a signed consent letter from both parents or the legal guardian."
+   ]
+  },
+  {
+   "rule_id": "PP-MATCH-01",
+   "result": "ready",
+   "reason": "Name matches consistently across all provided documents.",
+   "evidence": [
+    "Rule PP-MATCH-01 (source: SRC-DIE-01, status: draft): DRAFT: The applicant's name on the application form, Birth Certificate, and NIC should match; initials or script differences may require supporting verification.",
+    "birth_certificate (birth_certificate.txt): full_name='Tharindu Demo Silva' [evidence: 'Full Name: Tharindu Demo Silva', confidence: 0.98]",
+    "passport_application (passport_application.txt): full_name='Tharindu Demo Silva' [evidence: 'Full Name: Tharindu Demo Silva', confidence: 0.98]"
+   ]
+  },
+  {
+   "rule_id": "PP-MATCH-02",
+   "result": "ready",
+   "reason": "Date of birth matches consistently across all provided documents.",
+   "evidence": [
+    "Rule PP-MATCH-02 (source: SRC-DIE-01, status: draft): DRAFT: The date of birth must be identical across the Birth Certificate, NIC, and passport application form.",
+    "birth_certificate (birth_certificate.txt): date_of_birth='2014-02-15' [evidence: 'Date of Birth: 2014-02-15', confidence: 0.98]",
+    "passport_application (passport_application.txt): date_of_birth='2014-02-15' [evidence: 'Date of Birth: 2014-02-15', confidence: 0.98]"
+   ]
+  },
+  {
+   "rule_id": "PP-FEE-01",
+   "result": "ready",
+   "reason": "Applicant confirmed 'fee_ready' is ready.",
+   "evidence": [
+    "Rule PP-FEE-01 (source: SRC-DIE-04, status: draft): DRAFT: Applicants must be prepared to pay the prescribed normal or one-day passport service fee at submission.",
+    "Applicant answer: fee_ready=True"
+   ]
+  },
+  {
+   "rule_id": "PP-APT-01",
+   "result": "ready",
+   "reason": "Applicant confirmed 'appointment_booked' is ready.",
+   "evidence": [
+    "Rule PP-APT-01 (source: SRC-DIE-04, status: draft): DRAFT: Applicants should reserve an appointment slot online before travelling to the Department of Immigration and Emigration.",
+    "Applicant answer: appointment_booked=True"
+   ]
+  }
+ ],
+ "journey": [
+  {
+   "order": 1,
+   "action": "பெற்றோர் அல்லது பாதுகாப்பாளர் சம்மதக் கடிதத்தை ஆயத்தப்படுத்தி, தேவைப்பட்டால் Grama Niladhari இடம் சான்றொப்பம் பெறவும்.",
+   "office_type": "grama_niladhari",
+   "rule_ids": [
+    "PP-DOC-05"
+   ],
+   "prerequisites": []
+  }
+ ],
+ "latency_ms": 48001,
+ "calls": 3,
+ "failed_calls": 0,
+ "input_tokens": 3198,
+ "output_tokens": 668
+}

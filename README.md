@@ -226,9 +226,12 @@ cd frontend && npx tsc --noEmit && npm run lint
 
 ## Benchmark
 
-20 labelled synthetic cases (`data/synthetic/`, format in [its README](data/synthetic/README.md)) compare the
-agent pipeline with a single Gemini prompt that gets the same rules and documents. Five cases are held back
-from prompt tuning and reported separately.
+7 labelled synthetic cases (`data/synthetic/`, format in [its README](data/synthetic/README.md)) compare the
+agent pipeline with a single Gemini prompt that gets the same rules and documents. They cover all five
+services and all three languages: three passport cases (one clean, one with a missing document and a name
+mismatch, one child without parent consent) and one each for NIC, driving licence, certificate copy and police
+clearance. Cases marked `"split": "holdout"` are reported separately; none are held back yet, so every number
+below comes from cases the prompts were tuned on.
 
 ```bash
 cd backend
@@ -241,7 +244,35 @@ lists every finding for the hand check of evidence validity.
 
 ### Results
 
-Not run yet. The numbers will go here, as measured, including failures.
+Run on 10 December 2026, all 7 cases, as measured. Failed runs count as not correct.
+
+| Metric | Agent pipeline | Single prompt |
+| --- | --- | --- |
+| Blocker precision | 100% | 75% |
+| Blocker recall | 100% | 60% |
+| Double-check precision | 100% | – |
+| Double-check recall | 100% | 0% |
+| Cases fully correct | 6 / 7 | 2 / 7 |
+| Cases with a blocker caught before travel | 5 / 5 | 3 / 5 |
+| Journeys in valid order | 5 / 5 | – (no journey) |
+| Failed runs | 1 | 3 |
+| Median latency | 52.1 s | 9.2 s |
+| AI calls (successful runs) | 18 | 4 |
+| Tokens (successful runs) | 24,321 | 6,393 |
+
+Policy Mirror conflict detection: 2 of 3 labelled source pairs classified correctly.
+
+Read these with care:
+
+- **Small set.** Seven cases is enough to show the pipeline's shape, not to claim an accuracy rate.
+- **Model.** The free-tier daily Gemini quota ran out during the run, so most calls fell back to Gemma 4 26B
+  (`gemma-4-26b-a4b-it`), the next model in the chain. `summary.md` names the configured model, not the one
+  that answered.
+- **Failures.** All four failed runs were the model being overloaded or timing out (503 and timeout errors),
+  not wrong answers. Each failed run was retried once. The single prompt failed more often because it asks for
+  everything in one long response.
+- **Speed.** The pipeline is slower because it reads each document separately and plans a journey; the single
+  prompt does neither.
 
 ## Before publishing
 

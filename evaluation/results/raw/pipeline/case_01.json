@@ -1,0 +1,90 @@
+{
+ "checks": [
+  {
+   "rule_id": "PP-DOC-01",
+   "result": "ready",
+   "reason": "Required document(s) present and readable (birth_certificate).",
+   "evidence": [
+    "Rule PP-DOC-01 (source: SRC-DIE-01, status: draft): DRAFT: Applicants must submit the original Birth Certificate issued by the Registrar General's Department.",
+    "birth_certificate (birth_certificate.txt): full_name='Nimal Sample Bandara' [evidence: 'Full Name: Nimal Sample Bandara', confidence: 0.99]",
+    "birth_certificate (birth_certificate.txt): date_of_birth='1998-04-12' [evidence: 'Date of Birth: 1998-04-12', confidence: 0.99]"
+   ]
+  },
+  {
+   "rule_id": "PP-DOC-02",
+   "result": "ready",
+   "reason": "Required document(s) present and readable (nic).",
+   "evidence": [
+    "Rule PP-DOC-02 (source: SRC-DIE-01, status: draft): DRAFT: Applicants aged 16 years and above must present a valid National Identity Card (NIC).",
+    "nic (nic.txt): full_name='Nimal Sample Bandara' [evidence: 'Full Name: Nimal Sample Bandara', confidence: 0.99]",
+    "nic (nic.txt): date_of_birth='1998-04-12' [evidence: 'Date of Birth: 1998-04-12', confidence: 0.99]",
+    "nic (nic.txt): nic_number='199800000001' [evidence: 'NIC Number: 199800000001', confidence: 0.99]"
+   ]
+  },
+  {
+   "rule_id": "PP-DOC-03",
+   "result": "ready",
+   "reason": "Required document(s) present and readable (passport_application).",
+   "evidence": [
+    "Rule PP-DOC-03 (source: SRC-DIE-01, status: draft): DRAFT: Applicants must submit a duly completed Passport Application Form K 35 A.",
+    "passport_application (passport_application.txt): full_name='Nimal Sample Bandara' [evidence: 'Full Name: Nimal Sample Bandara', confidence: 1.00]",
+    "passport_application (passport_application.txt): date_of_birth='1998-04-12' [evidence: 'Date of Birth: 1998-04-12', confidence: 1.00]"
+   ]
+  },
+  {
+   "rule_id": "PP-DOC-04",
+   "result": "ready",
+   "reason": "Required document(s) present and readable (passport_application).",
+   "evidence": [
+    "Rule PP-DOC-04 (source: SRC-DIE-01, status: draft): DRAFT: Applicants must provide a digital photograph acknowledgement receipt from a Department-authorised photo studio.",
+    "passport_application (passport_application.txt): photo_studio_receipt_number='STUDIO-TEST-1001' [evidence: 'Photo Studio Receipt Number: STUDIO-TEST-1001', confidence: 1.00]"
+   ]
+  },
+  {
+   "rule_id": "PP-MATCH-01",
+   "result": "ready",
+   "reason": "Name matches consistently across all provided documents.",
+   "evidence": [
+    "Rule PP-MATCH-01 (source: SRC-DIE-01, status: draft): DRAFT: The applicant's name on the application form, Birth Certificate, and NIC should match; initials or script differences may require supporting verification.",
+    "birth_certificate (birth_certificate.txt): full_name='Nimal Sample Bandara' [evidence: 'Full Name: Nimal Sample Bandara', confidence: 0.99]",
+    "nic (nic.txt): full_name='Nimal Sample Bandara' [evidence: 'Full Name: Nimal Sample Bandara', confidence: 0.99]",
+    "passport_application (passport_application.txt): full_name='Nimal Sample Bandara' [evidence: 'Full Name: Nimal Sample Bandara', confidence: 1.00]"
+   ]
+  },
+  {
+   "rule_id": "PP-MATCH-02",
+   "result": "ready",
+   "reason": "Date of birth matches consistently across all provided documents.",
+   "evidence": [
+    "Rule PP-MATCH-02 (source: SRC-DIE-01, status: draft): DRAFT: The date of birth must be identical across the Birth Certificate, NIC, and passport application form.",
+    "birth_certificate (birth_certificate.txt): date_of_birth='1998-04-12' [evidence: 'Date of Birth: 1998-04-12', confidence: 0.99]",
+    "nic (nic.txt): date_of_birth='1998-04-12' [evidence: 'Date of Birth: 1998-04-12', confidence: 0.99]",
+    "passport_application (passport_application.txt): date_of_birth='1998-04-12' [evidence: 'Date of Birth: 1998-04-12', confidence: 1.00]"
+   ]
+  },
+  {
+   "rule_id": "PP-FEE-01",
+   "result": "ready",
+   "reason": "Applicant confirmed 'fee_ready' is ready.",
+   "evidence": [
+    "Rule PP-FEE-01 (source: SRC-DIE-04, status: draft): DRAFT: Applicants must be prepared to pay the prescribed normal or one-day passport service fee at submission.",
+    "Applicant answer: fee_ready=True"
+   ]
+  },
+  {
+   "rule_id": "PP-APT-01",
+   "result": "ready",
+   "reason": "Applicant confirmed 'appointment_booked' is ready.",
+   "evidence": [
+    "Rule PP-APT-01 (source: SRC-DIE-04, status: draft): DRAFT: Applicants should reserve an appointment slot online before travelling to the Department of Immigration and Emigration.",
+    "Applicant answer: appointment_booked=True"
+   ]
+  }
+ ],
+ "journey": [],
+ "latency_ms": 65391,
+ "calls": 3,
+ "failed_calls": 0,
+ "input_tokens": 4092,
+ "output_tokens": 959
+}

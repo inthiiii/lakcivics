@@ -1,0 +1,64 @@
+{
+ "checks": [
+  {
+   "rule_id": "CC-DOC-01",
+   "result": "ready",
+   "reason": "Required document(s) present and readable (certificate_request).",
+   "evidence": [
+    "Rule CC-DOC-01 (source: SRC-RGD-01, status: draft): DRAFT: A request for a certified copy must name the person on the certificate and, where known, the registration number and division.",
+    "certificate_request (certificate_request.txt): full_name='Ayesha Demo Rahman' [evidence: 'Full Name on certificate: Ayesha Demo Rahman', confidence: 0.95]"
+   ]
+  },
+  {
+   "rule_id": "CC-DOC-02",
+   "result": "ready",
+   "reason": "Required document(s) present and readable (nic).",
+   "evidence": [
+    "Rule CC-DOC-02 (source: SRC-RGD-01, status: draft): DRAFT: The applicant must show proof of identity.",
+    "nic (nic.txt): full_name='Fathima Demo Rahman' [evidence: 'Full Name: Fathima Demo Rahman', confidence: 1.00]"
+   ]
+  },
+  {
+   "rule_id": "CC-REL-01",
+   "result": "blocker",
+   "reason": "Missing required document(s): proof_of_relationship.",
+   "evidence": [
+    "Rule CC-REL-01 (source: SRC-RGD-01, status: draft): DRAFT: A copy for another person needs proof of how the applicant is related to them."
+   ]
+  },
+  {
+   "rule_id": "CC-INFO-01",
+   "result": "ready",
+   "reason": "Applicant confirmed 'registration_details_ready' is ready.",
+   "evidence": [
+    "Rule CC-INFO-01 (source: SRC-RGD-01, status: draft): DRAFT: Copies are found by registration number and division; without them the registrar must search the records.",
+    "Applicant answer: registration_details_ready=True"
+   ]
+  },
+  {
+   "rule_id": "CC-FEE-01",
+   "result": "ready",
+   "reason": "Applicant confirmed 'fee_ready' is ready.",
+   "evidence": [
+    "Rule CC-FEE-01 (source: SRC-RGD-01, status: draft): DRAFT: A fee is charged for each certified copy.",
+    "Applicant answer: fee_ready=True"
+   ]
+  }
+ ],
+ "journey": [
+  {
+   "order": 1,
+   "action": "பெற்றோரின் பெயர் குறிப்பிடப்பட்ட உங்கள் சொந்த Birth Certificate போன்ற, உங்களுக்கிடையேயான உறவை உறுதிப்படுத்தும் ஆவணத்தைக் கொண்டு வரவும்.",
+   "office_type": "divisional_secretariat",
+   "rule_ids": [
+    "CC-REL-01"
+   ],
+   "prerequisites": []
+  }
+ ],
+ "latency_ms": 41784,
+ "calls": 3,
+ "failed_calls": 0,
+ "input_tokens": 2446,
+ "output_tokens": 529
+}

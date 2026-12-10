@@ -1,0 +1,98 @@
+{
+ "checks": [
+  {
+   "rule_id": "PP-DOC-01",
+   "result": "ready",
+   "reason": "The applicant's birth certificate is provided and matches the application.",
+   "evidence": [
+    "Full Name: Tharindu Demo Silva",
+    "Date of Birth: 2014-02-15"
+   ]
+  },
+  {
+   "rule_id": "PP-DOC-02",
+   "result": "unknown",
+   "reason": "Rule does not apply because the applicant is 12 years old (age < 16).",
+   "evidence": []
+  },
+  {
+   "rule_id": "PP-DOC-03",
+   "result": "ready",
+   "reason": "Passport application form is provided.",
+   "evidence": [
+    "PASSPORT APPLICATION FORM K 35 A (MINOR)",
+    "Full Name: Tharindu Demo Silva",
+    "Date of Birth: 2014-02-15"
+   ]
+  },
+  {
+   "rule_id": "PP-DOC-04",
+   "result": "ready",
+   "reason": "The digital photo acknowledgement receipt number is present in the application form.",
+   "evidence": [
+    "Photo Studio Receipt Number: STUDIO-TEST-3003"
+   ]
+  },
+  {
+   "rule_id": "PP-DOC-05",
+   "result": "blocker",
+   "reason": "A required document (parental consent letter) is missing.",
+   "evidence": [
+    "Guardian Note: Parent consent letter not yet attached."
+   ]
+  },
+  {
+   "rule_id": "PP-DOC-06",
+   "result": "unknown",
+   "reason": "Rule does not apply because application type is 'first_time'.",
+   "evidence": []
+  },
+  {
+   "rule_id": "PP-DOC-07",
+   "result": "blocker",
+   "reason": "Rule does not apply because name_changed is false.",
+   "evidence": []
+  },
+  {
+   "rule_id": "PP-MATCH-01",
+   "result": "ready",
+   "reason": "The applicant'di's name matches across the birth certificate and the application form.",
+   "evidence": [
+    "Birth Certificate: Tharindu Demo Silva",
+    "Passport Application: Tharindu Demo Silva"
+   ]
+  },
+  {
+   "rule_id": "PP-MATCH-02",
+   "result": "ready",
+   "reason": "text-based consistency check: text-based consistency check: The date of birth matches across the birth certificate and the application form.",
+   "evidence": [
+    "Birth Certificate: 2014-02-15",
+    "timestamp-based consistency check: 2014-02-15",
+    "Passport Application: 2014-02-15"
+   ]
+  },
+  {
+   "rule_id": "PP-FEE-01",
+   "result": "ready",
+   "reason": "Applicant is ready to pay the fee.",
+   "evidence": [
+    "fee_ready: true"
+   ]
+  },
+  {
+   "rule_id": "PP-APT-01",
+   "result": "ready",
+   "reason": "Applicant has booked an online appointment.",
+   "evidence": [
+    "appointment_booked: true"
+   ]
+  }
+ ],
+ "journey": [],
+ "latency_ms": 14224,
+ "calls": 1,
+ "failed_calls": 0,
+ "input_tokens": 1695,
+ "output_tokens": 621
+}

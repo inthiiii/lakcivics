@@ -1,0 +1,238 @@
+{
+ "generated": "2026-12-10 16:26",
+ "model": "gemini-3.5-flash",
+ "modes": {
+  "pipeline": {
+   "all": {
+    "cases": 7,
+    "failed_runs": 1,
+    "blocker_precision": 1.0,
+    "blocker_recall": 1.0,
+    "review_precision": 1.0,
+    "review_recall": 1.0,
+    "exact_cases": 6,
+    "blocker_cases_caught": 5,
+    "blocker_cases": 5,
+    "unknown_checks": 0,
+    "journeys_valid": 5,
+    "journeys": 5,
+    "latency_ms_median": 52126,
+    "latency_ms_max": 81094,
+    "gemini_calls": 18,
+    "failed_calls": 1,
+    "tokens": 24321,
+    "per_case": [
+     {
+      "case": "case_01",
+      "category": "uncategorised",
+      "split": "tune",
+      "exact": true,
+      "missed_blockers": [],
+      "extra_blockers": [],
+      "missed_reviews": [],
+      "extra_reviews": [],
+      "error": null
+     },
+     {
+      "case": "case_02",
+      "category": "uncategorised",
+      "split": "tune",
+      "exact": true,
+      "missed_blockers": [],
+      "extra_blockers": [],
+      "missed_reviews": [],
+      "extra_reviews": [],
+      "error": null
+     },
+     {
+      "case": "case_03",
+      "category": "uncategorised",
+      "split": "tune",
+      "exact": true,
+      "missed_blockers": [],
+      "extra_blockers": [],
+      "missed_reviews": [],
+      "extra_reviews": [],
+      "error": null
+     },
+     {
+      "case": "case_04",
+      "category": "nic",
+      "split": "tune",
+      "exact": true,
+      "missed_blockers": [],
+      "extra_blockers": [],
+      "missed_reviews": [],
+      "extra_reviews": [],
+      "error": null
+     },
+     {
+      "case": "case_05",
+      "category": "driving_licence",
+      "split": "tune",
+      "exact": true,
+      "missed_blockers": [],
+      "extra_blockers": [],
+      "missed_reviews": [],
+      "extra_reviews": [],
+      "error": null
+     },
+     {
+      "case": "case_06",
+      "category": "certificate_copy",
+      "split": "tune",
+      "exact": true,
+      "missed_blockers": [],
+      "extra_blockers": [],
+      "missed_reviews": [],
+      "extra_reviews": [],
+      "error": null
+     },
+     {
+      "case": "case_07",
+      "category": "police_clearance",
+      "split": "tune",
+      "exact": false,
+      "missed_blockers": [],
+      "extra_blockers": [],
+      "missed_reviews": [],
+      "extra_reviews": [],
+      "error": "DocumentReadError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+     }
+    ]
+   },
+   "holdout": null
+  },
+  "baseline": {
+   "all": {
+    "cases": 7,
+    "failed_runs": 3,
+    "blocker_precision": 0.75,
+    "blocker_recall": 0.6,
+    "review_precision": null,
+    "review_recall": 0.0,
+    "exact_cases": 2,
+    "blocker_cases_caught": 3,
+    "blocker_cases": 5,
+    "unknown_checks": 3,
+    "journeys_valid": 0,
+    "journeys": 0,
+    "latency_ms_median": 9150,
+    "latency_ms_max": 14224,
+    "gemini_calls": 4,
+    "failed_calls": 3,
+    "tokens": 6393,
+    "per_case": [
+     {
+      "case": "case_01",
+      "category": "uncategorised",
+      "split": "tune",
+      "exact": false,
+      "missed_blockers": [],
+      "extra_blockers": [],
+      "missed_reviews": [],
+      "extra_reviews": [],
+      "error": "TimeoutError: "
+     },
+     {
+      "case": "case_02",
+      "category": "uncategorised",
+      "split": "tune",
+      "exact": false,
+      "missed_blockers": [
+       "PP-DOC-07"
+      ],
+      "extra_blockers": [],
+      "missed_reviews": [
+       "PP-MATCH-01"
+      ],
+      "extra_reviews": [],
+      "error": "TimeoutError: "
+     },
+     {
+      "case": "case_03",
+      "category": "uncategorised",
+      "split": "tune",
+      "exact": false,
+      "missed_blockers": [],
+      "extra_blockers": [
+       "PP-DOC-07"
+      ],
+      "missed_reviews": [],
+      "extra_reviews": [],
+      "error": null
+     },
+     {
+      "case": "case_04",
+      "category": "nic",
+      "split": "tune",
+      "exact": true,
+      "missed_blockers": [],
+      "extra_blockers": [],
+      "missed_reviews": [],
+      "extra_reviews": [],
+      "error": null
+     },
+     {
+      "case": "case_05",
+      "category": "driving_licence",
+      "split": "tune",
+      "exact": true,
+      "missed_blockers": [],
+      "extra_blockers": [],
+      "missed_reviews": [],
+      "extra_reviews": [],
+      "error": null
+     },
+     {
+      "case": "case_06",
+      "category": "certificate_copy",
+      "split": "tune",
+      "exact": false,
+      "missed_blockers": [
+       "CC-REL-01"
+      ],
+      "extra_blockers": [],
+      "missed_reviews": [],
+      "extra_reviews": [],
+      "error": null
+     },
+     {
+      "case": "case_07",
+      "category": "police_clearance",
+      "split": "tune",
+      "exact": false,
+      "missed_blockers": [],
+      "extra_blockers": [],
+      "missed_reviews": [],
+      "extra_reviews": [],
+      "error": "TimeoutError: "
+     }
+    ]
+   },
+   "holdout": null
+  }
+ },
+ "conflicts": {
+  "pairs": 3,
+  "correct": 2,
+  "results": {
+   "PP-DOC-05": {
+    "has_conflict": true,
+    "headline": "Consent letter requirement for minors has changed to in-person signature."
+   },
+   "PP-FEE-01": {
+    "has_conflict": true,
+    "headline": "Passport service fees for adult applicants have increased."
+   },
+   "PP-DOC-02": {
+    "error": "ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+   }
+  },
+  "labels": {
+   "PP-DOC-05": true,
+   "PP-FEE-01": true,
+   "PP-DOC-02": false
+  }
+ }
+}

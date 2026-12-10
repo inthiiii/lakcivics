@@ -1,0 +1,64 @@
+{
+ "checks": [
+  {
+   "rule_id": "DL-ELIG-01",
+   "result": "ready",
+   "reason": "The applicant is 24 years old, which satisfies the minimum age requirement of 18.",
+   "evidence": [
+    "age: 024"
+   ]
+  },
+  {
+   "rule_id": "DL-DOC-01",
+   "result": "ready",
+   "reason": "The National Identity Card is provided and the NIC number matches the applicant's information.",
+   "evidence": [
+    "NIC Number: TEST-NIC-0005",
+    "Full Name: Kamal Demo Perera"
+   ]
+  },
+  {
+   "rule_id": "DL-DOC-02",
+   "result": "blocker",
+   "reason": "A required document (medical_certificate) is missing.",
+   "evidence": []
+  },
+  {
+   "rule_id": "DL-DOC-03",
+   "result": "ready",
+   "reason": "text_doc: driving_licence_application.txt contains the name and NIC number, required for validation.",
+   "evidence": [
+    "Full Name: Kamal Demo Perera",
+    "NIC Number: TEST-NIC-0005"
+   ]
+  },
+  {
+   "rule_id": "DL-EXAM-01",
+   "result": "ready",
+   "reason": "text_doc: driving_licence_application.txt contains the name and NIC number, required for validation.",
+   "evidence": [
+    "exam_booked: true"
+   ]
+  },
+  {
+   "rule_id": "DL-MATCH-01",
+   "result": "ready",
+   "reason": "The name on the application form and the National Identity Card (NIC) is ",
+   "evidence": []
+  },
+  {
+   "rule_id": "",
+   "result": "ready",
+   "reason": "The fee is confirmed as ready in the applicant's answers.",
+   "evidence": [
+    "fee_ready: true"
+   ]
+  }
+ ],
+ "journey": [],
+ "latency_ms": 8686,
+ "calls": 1,
+ "failed_calls": 0,
+ "input_tokens": 1093,
+ "output_tokens": 372
+}

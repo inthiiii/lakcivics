@@ -1,0 +1,39 @@
+{
+ "schema": "ExtractedDocument",
+ "output": {
+  "doc_type": "passport_application",
+  "language_detected": "English",
+  "fields": [
+   {
+    "name": "full_name",
+    "value": "Tharindu Demo Silva",
+    "evidence_text": "Full Name: Tharindu Demo Silva",
+    "confidence": 0.95
+   },
+   {
+    "name": "date_of_birth",
+    "value": "2014-02-15",
+    "evidence_text": "Date of Birth: 2014-02-15",
+    "confidence": 0.95
+   },
+   {
+    "name": "photo_studio_receipt_number",
+    "value": "STUDIO-TEST-3003",
+    "evidence_text": "Photo Studio Receipt Number: STUDIO-TEST-3003",
+    "confidence": 0.95
+   },
+   {
+    "name": "district",
+    "value": "Jaffna",
+    "evidence_text": "District: Jaffna",
+    "confidence": 0.95
+   }
+  ],
+  "issues": [],
+  "source_filename": "daa8e3fda0424203a8daf3784a98ca4a.txt"
+ },
+ "model": "gemma-4-26b-a4b-it",
+ "latency_ms": 45459,
+ "input_tokens": 744,
+ "output_tokens": 245
+}

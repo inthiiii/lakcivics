@@ -1,0 +1,66 @@
+{
+ "checks": [
+  {
+   "rule_id": "NIC-ELIG-01",
+   "result": "ready",
+   "reason": "The applicant's age is 16, which satisfies the condition for a first NIC application.",
+   "evidence": [
+    "age: 16"
+   ]
+  },
+  {
+   "rule_id": "NIC-DOC-01",
+   "result": "ready",
+   "reason": "A birth certificate is provided and matches the applicant's details.",
+   "evidence": [
+    "Full Name: Nethmi Demo Bandara",
+    "Date of Birth: 2010-06-21"
+   ]
+  },
+  {
+   "rule_id": "NIC-DOC-02",
+   "result": "ready",
+   "reason": "The NIC application is certified by the Grama Niladhari.",
+   "evidence": [
+    "Grama Niladhari Certification: Certified and signed by the Grama Niladhari, Test Division 45, on 2026-11-30"
+   ]
+  },
+  {
+   "rule_id": "NIC-DOC-03",
+   "result": "unknown",
+   "reason": "This rule applies to replacement applications. The applicant is applying for a first-time NIC, so this rule does not apply.",
+   "evidence": []
+  },
+  {
+   "rule_id": "NIC-PHOTO-01",
+   "result": "blocker",
+   "reason": "The applicant indicated that photos are not ready.",
+   "evidence": [
+    "photos_ready: false"
+   ]
+  },
+  {
+   "rule_id": "NIC-MATCH-01",
+   "result": "ready",
+   "reason": "The name matches across the birth certificate and the NIC application.",
+   "evidence": [
+    "Birth Certificate Name: Nethmi Demo Bandara",
+    "NIC Application Name: Nethmi Demo Bandara"
+   ]
+  },
+  {
+   "rule_id": "NIC-FEE-01",
+   "result": "ready",
+   "reason": "The applicant indicated that the application fee has been paid.",
+   "evidence": [
+    "fee_ready: true"
+   ]
+  }
+ ],
+ "journey": [],
+ "latency_ms": 9614,
+ "calls": 1,
+ "failed_calls": 0,
+ "input_tokens": 1084,
+ "output_tokens": 404
+}

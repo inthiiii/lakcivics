@@ -1,0 +1,68 @@
+{
+ "checks": [
+  {
+   "rule_id": "NIC-DOC-01",
+   "result": "ready",
+   "reason": "Required document(s) present and readable (birth_certificate).",
+   "evidence": [
+    "Rule NIC-DOC-01 (source: SRC-DRP-02, status: draft): DRAFT: A first NIC application must be supported by the applicant's Birth Certificate.",
+    "birth_certificate (birth_certificate.txt): full_name='Nethmi Demo Bandara' [evidence: 'Full Name: Nethmi Demo Bandara', confidence: 0.98]",
+    "birth_certificate (birth_certificate.txt): date_of_birth='2010-06-21' [evidence: 'Date of Birth: 2010-06-21', confidence: 0.98]"
+   ]
+  },
+  {
+   "rule_id": "NIC-DOC-02",
+   "result": "ready",
+   "reason": "Required document(s) present and readable (nic_application).",
+   "evidence": [
+    "Rule NIC-DOC-02 (source: SRC-DRP-02, status: draft): DRAFT: The NIC application form must be certified by the Grama Niladhari of the applicant's division.",
+    "nic_application (nic_application.txt): full_name='Nethmi Demo Bandara' [evidence: 'Full Name: Nethmi Demo Bandara', confidence: 0.95]",
+    "nic_application (nic_application.txt): gn_certification='Certified and signed by the Grama Niladhari, Test Division 45, on 2026-11-30' [evidence: 'Grama Niladhari Certification: Certified and signed by the Grama Niladhari, Test Division 45, on 2026-11-30', confidence: 0.95]"
+   ]
+  },
+  {
+   "rule_id": "NIC-PHOTO-01",
+   "result": "blocker",
+   "reason": "Applicant indicated 'photos_ready' is not yet completed.",
+   "evidence": [
+    "Rule NIC-PHOTO-01 (source: SRC-DRP-02, status: draft): DRAFT: Photographs must be taken at a studio approved by the Department for Registration of Persons.",
+    "Applicant answer: photos_ready=False"
+   ]
+  },
+  {
+   "rule_id": "NIC-MATCH-01",
+   "result": "ready",
+   "reason": "Name matches consistently across all provided documents.",
+   "evidence": [
+    "Rule NIC-MATCH-01 (source: SRC-DRP-02, status: draft): DRAFT: The name on the application must match the Birth Certificate.",
+    "birth_certificate (birth_certificate.txt): full_name='Nethmi Demo Bandara' [evidence: 'Full Name: Nethmi Demo Bandara', confidence: 0.98]",
+    "nic_application (nic_application.txt): full_name='Nethmi Demo Bandara' [evidence: 'Full Name: Nethmi Demo Bandara', confidence: 0.95]"
+   ]
+  },
+  {
+   "rule_id": "NIC-FEE-01",
+   "result": "ready",
+   "reason": "Applicant confirmed 'fee_ready' is ready.",
+   "evidence": [
+    "Rule NIC-FEE-01 (source: SRC-DRP-02, status: draft): DRAFT: The applicable fee is paid when the application is submitted.",
+    "Applicant answer: fee_ready=True"
+   ]
+  }
+ ],
+ "journey": [
+  {
+   "order": 1,
+   "action": "අනුමත ඡායාරූප ශාලාවකින් (approved studio) ඔබගේ ඡායාරූප ලබාගෙන රිසිට්පත සුරක්ෂිතව තබා ගන්න.",
+   "office_type": "divisional_secretariat",
+   "rule_ids": [
+    "NIC-PHOTO-01"
+   ],
+   "prerequisites": []
+  }
+ ],
+ "latency_ms": 81094,
+ "calls": 3,
+ "failed_calls": 0,
+ "input_tokens": 2770,
+ "output_tokens": 908
+}

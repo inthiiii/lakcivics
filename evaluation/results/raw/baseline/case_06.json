@@ -1,0 +1,53 @@
+{
+ "checks": [
+  {
+   "rule_id": "CC-DOC-01",
+   "result": "ready",
+   "reason": "The application for a certified copy names the certificate holder's name, registration number, registration division, and requesterester's relationship. ",
+   "evidence": [
+    "Full Name on certificate: Ayesha Demo Rahman",
+    "Registration Number: TEST-BC-1956",
+    "Registration Division: Batticaloa (Synthetic)"
+   ]
+  },
+  {
+   "rule_id": "CC-DOC-02",
+   "result": "ready",
+   "reason": "The applicant (Fathima Demo Rahman) is identified via the certificate request and NIC. ",
+   "evidence": [
+    "Full Name: Fathima Demo Rahman"
+   ]
+  },
+  {
+   "rule_id": "CC-REL-01",
+   "result": "ready",
+   "reason": "relationship is stated in the certificate request document. ",
+   "evidence": [
+    "Requested by: Fathima Demo Rahman (daughter)"
+   ]
+  },
+  {
+   "rule_id": "CC-INFO-01",
+   "result": "ready",
+   "reason": "Registration details (registration number and division) are provided in thereview_request.txt document. ",
+   "evidence": [
+    "Registration Number: TEST-BC-1456",
+    "Registration Division: Batticaloa (Synthetic)"
+   ]
+  },
+  {
+   "rule_id": "CC-FEE-01",
+   "result": "ready",
+   "reason": "The applicant has confirmed that theCarleson fee is co-ready. ",
+   "evidence": [
+    "fee_ready: true"
+   ]
+  }
+ ],
+ "journey": [],
+ "latency_ms": 7556,
+ "calls": 1,
+ "failed_calls": 0,
+ "input_tokens": 802,
+ "output_tokens": 322
+}

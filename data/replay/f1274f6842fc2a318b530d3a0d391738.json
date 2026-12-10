@@ -1,0 +1,35 @@
+{
+ "schema": "ExtractedDocument",
+ "output": {
+  "doc_type": "birth_certificate",
+  "language_detected": "English",
+  "fields": [
+   {
+    "name": "registration_number",
+    "value": "TEST-BC-0003",
+    "evidence_text": "Registration Number: TEST-BC-0003",
+    "confidence": 1.0
+   },
+   {
+    "name": "full_name",
+    "value": "Tharindu Demo Silva",
+    "evidence_text": "Full Name: Tharindu Demo Silva",
+    "confidence": 1.0
+   },
+   {
+    "name": "date_of_birth",
+    "value": "2014-02-15",
+    "evidence_text": "Date of Birth: 2014-02-15",
+    "confidence": 1.0
+   }
+  ],
+  "issues": [
+   "Synthetic test document"
+  ],
+  "source_filename": "f26c752dc71f4813bf6099a9e1117193.txt"
+ },
+ "model": "gemma-4-26b-a4b-it",
+ "latency_ms": 4628,
+ "input_tokens": 758,
+ "output_tokens": 180
+}

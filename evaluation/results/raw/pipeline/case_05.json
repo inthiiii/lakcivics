@@ -1,0 +1,76 @@
+{
+ "checks": [
+  {
+   "rule_id": "DL-DOC-01",
+   "result": "ready",
+   "reason": "Required document(s) present and readable (nic).",
+   "evidence": [
+    "Rule DL-DOC-01 (source: SRC-DMT-01, status: draft): DRAFT: Applicants must produce their National Identity Card.",
+    "nic (nic.txt): full_name='Kamal Demo Perera' [evidence: 'Full Name: Kamal Demo Perera', confidence: 0.99]",
+    "nic (nic.txt): nic_number='TEST-NIC-0005' [evidence: 'NIC Number: TEST-NIC-0005', confidence: 0.99]"
+   ]
+  },
+  {
+   "rule_id": "DL-DOC-02",
+   "result": "blocker",
+   "reason": "Missing required document(s): medical_certificate.",
+   "evidence": [
+    "Rule DL-DOC-02 (source: SRC-DMT-01, status: draft): DRAFT: A medical certificate from the National Transport Medical Institute or an approved centre is required."
+   ]
+  },
+  {
+   "rule_id": "DL-DOC-03",
+   "result": "ready",
+   "reason": "Required document(s) present and readable (driving_licence_application).",
+   "evidence": [
+    "Rule DL-DOC-03 (source: SRC-DMT-01, status: draft): DRAFT: A completed application form must be submitted to the Department of Motor Traffic.",
+    "driving_licence_application (driving_licence_application.txt): full_name='Kamal Demo Perera' [evidence: 'Full Name: Kamal Demo Perera', confidence: 0.95]",
+    "driving_licence_application (driving_licence_application.txt): nic_number='TEST-NIC-0005' [evidence: 'NIC Number: TEST-NIC-0005', confidence: 0.95]"
+   ]
+  },
+  {
+   "rule_id": "DL-EXAM-01",
+   "result": "ready",
+   "reason": "Applicant confirmed 'exam_booked' is ready.",
+   "evidence": [
+    "Rule DL-EXAM-01 (source: SRC-DMT-01, status: draft): DRAFT: First-time applicants must pass the written examination before the practical test.",
+    "Applicant answer: exam_booked=True"
+   ]
+  },
+  {
+   "rule_id": "DL-MATCH-01",
+   "result": "ready",
+   "reason": "Name matches consistently across all provided documents.",
+   "evidence": [
+    "Rule DL-MATCH-01 (source: SRC-DMT-01, status: draft): DRAFT: The name on the application must match the National Identity Card.",
+    "nic (nic.txt): full_name='Kamal Demo Perera' [evidence: 'Full Name: Kamal Demo Perera', confidence: 0.99]",
+    "driving_licence_application (driving_licence_application.txt): full_name='Kamal Demo Perera' [evidence: 'Full Name: Kamal Demo Perera', confidence: 0.95]"
+   ]
+  },
+  {
+   "rule_id": "DL-FEE-01",
+   "result": "ready",
+   "reason": "Applicant confirmed 'fee_ready' is ready.",
+   "evidence": [
+    "Rule DL-FEE-01 (source: SRC-DMT-01, status: draft): DRAFT: The licence fee is paid at the Department of Motor Traffic.",
+    "Applicant answer: fee_ready=True"
+   ]
+  }
+ ],
+ "journey": [
+  {
+   "order": 1,
+   "action": "Get your driving medical at the National Transport Medical Institute or an approved centre.",
+   "office_type": "medical_centre",
+   "rule_ids": [
+    "DL-DOC-02"
+   ],
+   "prerequisites": []
+  }
+ ],
+ "latency_ms": 31143,
+ "calls": 3,
+ "failed_calls": 0,
+ "input_tokens": 2701,
+ "output_tokens": 532
+}
