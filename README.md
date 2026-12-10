@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.webp" alt="LakCivics: Zero confusion. Zero wasted journeys." width="420">
+</p>
+
 # LakCivics
 
 **Zero confusion. Zero wasted journeys.**
@@ -13,51 +17,76 @@ helps the office fix confusing rules. Built on Gemini and Google ADK for Google 
 
 **For citizens: Civic Preflight**
 
+*Before you go*
+
 - Pick a service: passport (live), or the preview services NIC, driving licence, birth or marriage
-  certificate copy, and police clearance. Answer a few questions and upload your documents, or pick a
-  sample case.
+  certificate copy, and police clearance. Answer a few questions and upload your documents (PDF, image or
+  text), or pick a sample case.
+- Family checks: run checks for a child or parent (first name and relation only) and keep their reports apart.
+- Cost and time before you start: draft fees and processing time for the service (`data/estimates.json`,
+  marked DRAFT).
+- Photo check: Gemini compares a photo with the studio-photo rules before the trip. Advice only; never stored.
+
+*The check and the report*
+
 - Gemini reads each document and returns typed fields with the exact text it read them from.
 - Plain-code checks compare the fields with the published rules. The AI never decides on its own whether
   a document passes. Every finding links to its official source.
 - A report in English, Sinhala or Tamil: what to fix, what to double-check, and which offices to visit in
   which order, on a map.
-- The report can be read aloud (the browser's own Sinhala, Tamil or English voice) and printed as an
-  appointment-day checklist. If an officer changes a rule after the report was made, the report says so.
-- Expiry reminders: expiry dates read from past checks ("Your passport expires in 6 months"). Only the date
-  and document type are kept. SMS reminders are on the roadmap.
-- Photo check: Gemini compares a photo with the studio-photo rules before the trip. Advice only; never stored.
-- Accessibility menu: larger text, high contrast, reduced motion. Skip link and keyboard support throughout.
 - Ask about my report: questions in English, Sinhala or Tamil, answered by Gemini from that report and its
   rule excerpts only, naming the rules it used. It can't change a result, and questions aren't saved.
-- Family checks: run checks for a child or parent (first name and relation only) and keep their reports apart.
-- Fill the form for me: the details read from the documents, laid out to copy onto the official form, with a
-  warning where documents disagree. They are sent to the browser tab only and never stored on the server.
-- Cost and time: draft fees, processing time, trips, hours and travel cost for the journey
-  (`data/estimates.json`, marked DRAFT).
-- Office hours and holidays: typical opening days for each office, the next open day, and public holidays
-  ahead, with Poya days worked out from the lunar cycle and marked approximate (`data/offices/hours.json`).
-- After the visit, "Was this checklist right?": anonymous feedback, stored without a user or report id.
+- Read aloud (the browser's own Sinhala, Tamil or English voice) and a printable appointment-day checklist.
+  If an officer changes a rule after the report was made, the report says so.
+
+*Planning the visit*
+
+- Office hours and holidays: typical opening days for each office on the journey, the next open day, and
+  public holidays ahead, with Poya days worked out from the lunar cycle and marked approximate
+  (`data/offices/hours.json`).
+- Cost and time for the journey: trips, hours, travel distance and cost, plus the fee.
+- Fill the form for me: the details read from the documents, laid out to copy onto the official form or print,
+  with a warning where documents disagree. They are sent to the browser tab only and never stored on the server.
+
+*After the visit*
+
+- "Was this checklist right?": anonymous feedback on which items the office treated differently, stored
+  without a user or report id.
+- Expiry reminders: expiry dates read from past checks ("Your passport expires in 6 months"). Only the date
+  and document type are kept. SMS reminders are on the roadmap.
+
+*Throughout*: an accessibility menu (larger text, high contrast, reduced motion), a skip link and keyboard
+support, and the whole app in English, Sinhala and Tamil.
 
 **For officers: Policy Mirror**
 
-- A friction dashboard: which rules fail most, by district. Districts with fewer than 5 events show no number.
+*See where citizens get stuck*
+
+- Friction dashboard: which rules fail most, by district, on a map. Districts with fewer than 5 events show
+  no number.
+- Impact: wasted trips avoided, hours and rupees saved (assumptions shown), citizens who fixed a problem
+  before visiting, and the share of checklists citizens said were right.
+- Citizen feedback: rules where many citizens said the office did something different, with recent comments.
+- Office load forecast: expected checks per day for the next week in each district, from anonymous events
+  (weekday average over 4 weeks times the recent trend).
+
+*Fix the rule*
+
 - Gemini compares official sources for each rule side by side, quotes where they disagree, and notes
   date and scope differences.
 - The officer approves, edits, rejects or sends back each recommendation. Approval creates a new rule version
   with an audit entry.
 - Re-run a sample case against the original and the current rules to see a blocker cleared.
-- After approving, Gemini drafts a public notice about the change in English, Sinhala and Tamil for the
-  officer to review and copy. LakCivics never publishes it.
 - Source watcher: watches a circulars feed (`data/sources/feed.json`, standing in for a gazette feed) and the
   department websites in `data/sources/watch.json`. A new circular starts a Policy Mirror comparison on its
   own; a changed website is flagged for an officer.
-- Office load forecast: expected checks per day for the next week in each district, from anonymous events
-  (weekday average over 4 weeks times the recent trend).
-- Impact: wasted trips avoided, hours and rupees saved (assumptions shown), citizens who fixed a problem
-  before visiting, and the share of checklists citizens said were right.
-- Citizen feedback: rules where many citizens said the office did something different, with recent comments.
-- Weekly digest: the week's blockers, open conflicts, feedback and forecast as an email to preview, copy or
-  download (`.eml`). LakCivics doesn't send email.
+
+*Tell people*
+
+- Public notice: after approving, Gemini drafts a notice about the change in English, Sinhala and Tamil for
+  the officer to review and copy. LakCivics never publishes it.
+- Weekly digest: the week's blockers, open conflicts, citizen feedback and forecast as an email to preview,
+  copy or download (`.eml`). LakCivics doesn't send email.
 
 **For everyone**
 
@@ -133,7 +162,7 @@ and the next citizen is checked against the new rule version.
 
 **Google AI used:** Gemini API via the `google-genai` SDK (structured JSON output for every result), Gemini
 embeddings, Google Agent Development Kit, Firebase Authentication, Google AI Studio for prompt testing, and
-Google Antigravity for Phase 1 of the build (the AI core; see [Built with Google Antigravity](#built-with-google-antigravity)).
+Google Antigravity during the build (see [Built with Google Antigravity](#built-with-google-antigravity)).
 
 **Stack:** Next.js 16, React 19, Tailwind 4, shadcn/ui, Motion, MapLibre (OpenFreeMap tiles) · FastAPI,
 SQLModel/SQLite, NetworkX, pytest.
@@ -224,18 +253,13 @@ Scans tracked files and the full git history for API keys, private keys and file
 
 ## AI tools used to build it
 
-Gemini API, Google ADK, Google AI Studio, Google Antigravity (Phase 1), and Claude Code as a coding assistant.
+Gemini API, Google ADK, Google AI Studio, Google Antigravity, and Claude Code as a coding assistant.
 
 ### Built with Google Antigravity
 
-Phase 1, the AI core, was built in Google Antigravity on 8 Dec 2026 from the brief in
-[docs/antigravity-phase1.md](docs/antigravity-phase1.md), and committed as `dd6ab27` ("Phase 1: AI core
-(Antigravity)"). It covers the document agent, rule retrieval, the plain-code checks and journey planning, the
-report writer, the ADK coordinator, the CLI runner, the first API endpoint and their tests.
-
 | | |
 |---|---|
-| ![The Phase 1 prompt in Antigravity's agent panel](docs/antigravity/phase1-04.webp) | ![The agent's Phase 1 task list](docs/antigravity/phase1-03.webp) |
-| The Phase 1 brief given to the agent | The agent's task list for Phase 1 |
-| ![The agent writing the document agent](docs/antigravity/phase1-02.webp) | ![The agent's summary: 29 tests passing and the three sample cases in English, Sinhala and Tamil](docs/antigravity/phase1-01.webp) |
-| Writing the document agent | Summary: 29/29 tests pass; the sample cases run in English, Sinhala and Tamil |
+| ![The build brief in Antigravity's agent panel](docs/antigravity/step-1.webp) | ![The agent's task list](docs/antigravity/step-2.webp) |
+| The brief given to the Antigravity agent | The agent's task list |
+| ![The agent writing the document agent](docs/antigravity/step-3.webp) | ![The agent's summary with tests passing and sample cases in English, Sinhala and Tamil](docs/antigravity/step-4.webp) |
+| Writing the document agent | Tests passing; sample cases run in English, Sinhala and Tamil |
