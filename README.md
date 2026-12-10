@@ -11,6 +11,8 @@ certificate copies, police clearance) before they leave home, and turns every fa
 helps the office fix confusing rules. Built on Gemini and Google ADK for Google AI Kasthiram 2026
 (Track 1: Government Digitalisation).
 
+**Video:** [youtu.be/BuQUYXiCBzw](https://youtu.be/BuQUYXiCBzw), the teaser and the full demo in one video.
+
 > Prototype. Not an official government service. All demo documents and cases are synthetic.
 
 ## What it does
